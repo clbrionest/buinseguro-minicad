@@ -48,10 +48,6 @@ class ManageCatalogs extends Component
 
     public $template_default_classification = '';
 
-    // Variables extra para Plantillas de Tipificación de Llamadas (call_note_templates)
-    public $template_body = '';
-    public $template_default_classification = '';
-
     // Variables extra para Campos Meta de Tipos de Procedimiento (procedure_types)
     public $metaFields = [];
 
