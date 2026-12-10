@@ -1,9 +1,30 @@
 {
-    "version": "1.8.0",
-    "released_at": "2026-11-25",
+    "version": "1.9.0",
+    "released_at": "2026-12-10",
     "branch": "main",
-    "last_commit": "6011318",
+    "last_commit": "6c02099",
     "releases": [
+        {
+            "version": "1.9.0",
+            "date": "2026-12-10",
+            "type": "minor",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #30"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "informe-corporativo-carta",
+                    "description": "PR #30 (feat/informe-corporativo-carta): infomre para BH operadores telefonicos"
+                },
+                {
+                    "type": "chore",
+                    "scope": "sistema",
+                    "description": "Infomre para BH operadores telefonicos"
+                }
+            ]
+        },
         {
             "version": "1.8.0",
             "date": "2026-11-25",
