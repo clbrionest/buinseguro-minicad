@@ -30,6 +30,8 @@ class CallsReport extends Component
 
     public $notes = '';
 
+    public bool $showTemplatePicker = false;
+
     // Variables para el Modal de Lectura de Nota de Tipificación
     public $isNoteModalOpen = false;
 
@@ -81,13 +83,42 @@ class CallsReport extends Component
         $this->selectedCallId = $call->id;
         $this->classification = $call->classification ?? '';
         $this->notes = $call->notes ?? '';
+        $this->showTemplatePicker = false;
+        $this->resetValidation(['classification', 'notes']);
         $this->isClassifyModalOpen = true;
     }
 
     public function closeClassifyModal(): void
     {
         $this->isClassifyModalOpen = false;
-        $this->reset(['selectedCallId', 'classification', 'notes']);
+        $this->reset(['selectedCallId', 'classification', 'notes', 'showTemplatePicker']);
+        $this->resetValidation(['classification', 'notes']);
+    }
+
+    public function isClassificationWithoutAudio(?string $classification = null): bool
+    {
+        $value = mb_strtolower(trim((string) ($classification ?? $this->classification)));
+
+        return str_contains($value, 'sin audio');
+    }
+
+    public function applyCallNoteTemplate(string $templateId): void
+    {
+        $templates = SystemCatalogItem::callNoteTemplates();
+        $selected = collect($templates)->firstWhere('id', $templateId);
+
+        if (! $selected) {
+            return;
+        }
+
+        $this->notes = $selected['body'];
+
+        if (trim((string) $this->classification) === '' && ! empty($selected['default_classification'])) {
+            $this->classification = $selected['default_classification'];
+        }
+
+        $this->showTemplatePicker = false;
+        $this->resetValidation(['notes', 'classification']);
     }
 
     // Modal de Lectura Rápida de Detalle / Nota de Tipificación
@@ -116,16 +147,22 @@ class CallsReport extends Component
 
     public function saveClassification(): void
     {
+        $isWithoutAudio = $this->isClassificationWithoutAudio();
+
         $this->validate([
             'classification' => 'required|string',
-            'notes' => 'nullable|string|max:500',
+            'notes' => ($isWithoutAudio ? 'nullable' : 'required|min:3').'|string|max:500',
+        ], [
+            'classification.required' => 'Seleccione un motivo o clasificación para el llamado.',
+            'notes.required' => 'La descripción del llamado es obligatoria (solo es opcional para "Llamada sin Audio").',
+            'notes.min' => 'La descripción del llamado debe tener al menos 3 caracteres.',
         ]);
 
         if ($this->selectedCallId) {
             $call = Call::findOrFail($this->selectedCallId);
             $call->update([
                 'classification' => $this->classification,
-                'notes' => $this->notes,
+                'notes' => trim((string) $this->notes) !== '' ? trim((string) $this->notes) : null,
             ]);
 
             AuditLog::record(
@@ -133,7 +170,7 @@ class CallsReport extends Component
                 'Telefonía PBX',
                 "Llamada #{$call->id} clasificada como '{$this->classification}'.",
                 $call,
-                ['classification' => $this->classification, 'notes' => $this->notes]
+                ['classification' => $this->classification, 'notes' => $call->notes]
             );
         }
 
@@ -282,10 +319,21 @@ class CallsReport extends Component
             'Información General',
             'Pitanza / Broma',
             'Llamada Cortada',
+            'Llamada sin Audio',
             'Número Equivocado',
             'Derivado a otra Institución',
             'Otro',
         ]);
+
+        // Asegurar que "Llamada sin Audio" esté disponible incluso si el catálogo base aún no la tenía
+        $hasSinAudio = collect($callClassifications)->contains(
+            fn (string $label) => str_contains(mb_strtolower($label), 'sin audio')
+        );
+        if (! $hasSinAudio) {
+            $callClassifications[] = 'Llamada sin Audio';
+        }
+
+        $callNoteTemplates = SystemCatalogItem::callNoteTemplates();
 
         // Consulta de casos candidatos para el modal de vinculación (excluye anexos hijos)
         $availableProcedures = collect();
@@ -339,6 +387,7 @@ class CallsReport extends Component
         return view('livewire.calls-report', [
             'calls' => $calls,
             'callClassifications' => $callClassifications,
+            'callNoteTemplates' => $callNoteTemplates,
             'availableProcedures' => $availableProcedures,
         ])->layout('layouts.app');
     }

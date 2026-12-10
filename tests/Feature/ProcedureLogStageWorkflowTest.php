@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\CallsReport;
 use App\Livewire\FieldInspectorPanel;
+use App\Livewire\ManageCatalogs;
 use App\Livewire\ShowProcedure;
 use App\Models\Call;
 use App\Models\Device;
@@ -12,6 +13,7 @@ use App\Models\PatrolAssignment;
 use App\Models\Procedure;
 use App\Models\ProcedureType;
 use App\Models\Sector;
+use App\Models\SystemCatalogItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -379,5 +381,72 @@ class ProcedureLogStageWorkflowTest extends TestCase
             'action_type' => 'Reapertura de Procedimiento',
         ]);
         $this->assertDatabaseHas('audit_logs', ['action' => 'procedure.reopened']);
+    }
+
+    public function test_call_classification_requires_notes_except_without_audio_and_supports_catalog_templates(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $operator = $this->createOperator();
+
+        $call = Call::create([
+            'asterisk_id' => 'ast-classify-tpl-1',
+            'caller_id' => '+56955554444',
+            'extension' => '101',
+            'status' => 'completed',
+        ]);
+
+        // 1. Administrador crea una plantilla en el mantenedor de catálogos
+        Livewire::actingAs($admin)
+            ->test(ManageCatalogs::class)
+            ->call('switchTab', 'call_note_templates')
+            ->set('name', 'Orientador Sin Novedad')
+            ->set('template_body', 'Orientador [NOMBRE] reporta que instalación [INSTALACIÓN] se encuentra sin novedad.')
+            ->set('template_default_classification', 'Información General')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $template = SystemCatalogItem::where('catalog_group', 'call_note_templates')
+            ->where('name', 'Orientador Sin Novedad')
+            ->first();
+        $this->assertNotNull($template);
+
+        // 2. Para "Información General" la descripción es obligatoria
+        Livewire::actingAs($operator)
+            ->test(CallsReport::class)
+            ->call('openClassifyModal', $call->id)
+            ->set('classification', 'Información General')
+            ->set('notes', '')
+            ->call('saveClassification')
+            ->assertHasErrors(['notes']);
+
+        // 3. Para "Llamada sin Audio" la descripción es opcional
+        Livewire::actingAs($operator)
+            ->test(CallsReport::class)
+            ->call('openClassifyModal', $call->id)
+            ->set('classification', 'Llamada sin Audio')
+            ->set('notes', '')
+            ->call('saveClassification')
+            ->assertHasNoErrors();
+
+        $this->assertSame('Llamada sin Audio', $call->fresh()->classification);
+        $this->assertNull($call->fresh()->notes);
+
+        // 4. Aplicar la plantilla desde el modal rellena texto y clasificación y guarda OK
+        Livewire::actingAs($operator)
+            ->test(CallsReport::class)
+            ->call('openClassifyModal', $call->id)
+            ->set('classification', '')
+            ->set('notes', '')
+            ->call('applyCallNoteTemplate', (string) $template->id)
+            ->assertSet('classification', 'Información General')
+            ->assertSet('notes', 'Orientador [NOMBRE] reporta que instalación [INSTALACIÓN] se encuentra sin novedad.')
+            ->call('saveClassification')
+            ->assertHasNoErrors();
+
+        $call->refresh();
+        $this->assertSame('Información General', $call->classification);
+        $this->assertStringContainsString('Orientador [NOMBRE]', (string) $call->notes);
     }
 }
