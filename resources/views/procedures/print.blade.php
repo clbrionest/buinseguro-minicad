@@ -6,71 +6,105 @@
     <title>Ficha Procedimiento #{{ $procedure->id }} - BuinSeguro</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
         .cad-watermark-corner {
             pointer-events: none;
             user-select: none;
             position: absolute;
-            right: 6px;
-            bottom: 6px;
-            font-size: 8.5px;
+            right: 5px;
+            bottom: 5px;
+            font-size: 8px;
             font-weight: 700;
             letter-spacing: 0.05em;
             text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.78);
-            background: rgba(15, 23, 42, 0.38);
-            padding: 2px 6px;
+            color: rgba(255, 255, 255, 0.80);
+            background: rgba(15, 23, 42, 0.40);
+            padding: 2px 5px;
             border-radius: 3px;
             line-height: 1.2;
-            backdrop-filter: blur(1px);
+        }
+        .avoid-break {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        @page {
+            size: letter portrait;
+            margin: 11mm 13mm;
         }
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .print-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .print-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
         }
     </style>
 </head>
-<body class="bg-gray-100 text-gray-900 font-sans py-8 px-4"
+<body class="bg-slate-100 text-slate-900 py-6 px-4"
       x-data="{ watermark: {{ request()->boolean('watermark', true) ? 'true' : 'false' }} }">
 
     {{-- BARRA SUPERIOR DE IMPRESIÓN (NO SE IMPRIME) --}}
-    <div class="no-print max-w-4xl mx-auto mb-4 flex flex-wrap justify-between items-center gap-3 bg-gray-900 text-white p-3 rounded-lg shadow">
+    <div class="no-print max-w-[816px] mx-auto mb-4 flex flex-wrap justify-between items-center gap-3 bg-[#1D1F59] text-white p-3 rounded-lg shadow">
         <div class="flex items-center gap-3">
-            <a href="{{ route('procedures.show', $procedure->id) }}" class="text-xs font-bold text-gray-300 hover:text-white">
+            <a href="{{ route('procedures.show', $procedure->id) }}" class="text-xs font-semibold text-slate-300 hover:text-white">
                 ← Volver al Procedimiento #{{ $procedure->id }}
             </a>
-            <span class="text-gray-600">|</span>
-            <span class="text-xs text-gray-300">Vista Previa de Ficha Oficial para Reporte</span>
+            <span class="text-white/25">|</span>
+            <span class="text-xs text-slate-200">Vista Previa de Ficha Oficial (Carta)</span>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-200 cursor-pointer select-none bg-white/10 px-3 py-1.5 rounded-md border border-white/15">
-                <input type="checkbox" x-model="watermark" class="rounded border-gray-400 text-emerald-500 focus:ring-emerald-400">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer select-none bg-white/10 px-3 py-1.5 rounded-md border border-white/15">
+                <input type="checkbox" x-model="watermark" class="rounded border-slate-400 text-emerald-500 focus:ring-emerald-400">
                 <span>Marca de agua en evidencias</span>
             </label>
-            <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs py-2 px-4 rounded shadow flex items-center gap-1.5">
-                🖨️ Imprimir / Guardar como PDF
+            <button onclick="window.print()" class="bg-[#94C11E] hover:bg-[#C5DF81] text-[#08080A] font-bold text-xs py-2 px-4 rounded shadow flex items-center gap-1.5 transition">
+                🖨️ Imprimir / Guardar PDF (Carta)
             </button>
         </div>
     </div>
 
-    {{-- HOJA DE FICHA OFICIAL --}}
-    <div class="print-sheet max-w-4xl mx-auto bg-white shadow-lg border border-gray-300 rounded-lg p-8">
+    {{-- HOJA DE FICHA OFICIAL (FORMATO CARTA) --}}
+    <div class="print-sheet max-w-[816px] mx-auto bg-white shadow-md border border-slate-200 rounded-lg p-7">
         
-        {{-- ENCABEZADO INSTITUCIONAL --}}
-        <div class="flex justify-between items-start border-b-2 border-gray-800 pb-4 mb-6">
-            <div>
-                <p class="text-xs font-black uppercase tracking-widest text-gray-500">Ilustre Municipalidad de Buin</p>
-                <h1 class="text-2xl font-black text-gray-900 uppercase">Dirección de Seguridad Pública — BuinSeguro</h1>
-                <p class="text-sm font-semibold text-gray-600">Central de Despacho y Monitoreo Operativo</p>
-            </div>
-            <div class="text-right">
-                <div class="inline-block bg-gray-900 text-white px-4 py-1.5 rounded font-black text-lg">
-                    FOLIO #{{ str_pad($procedure->id, 6, '0', STR_PAD_LEFT) }}
+        {{-- ENCABEZADO INSTITUCIONAL CORPORATIVO CON LOGO --}}
+        <div class="flex justify-between items-center border-b-2 border-[#1D1F59] pb-3.5 mb-5 gap-4">
+            <div class="flex items-center gap-3.5">
+                <img src="{{ asset('escudo.svg') }}" alt="Escudo Buin Seguro" class="h-12 w-auto object-contain shrink-0">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500">
+                        Ilustre Municipalidad de Buin · Dirección de Seguridad Pública
+                    </p>
+                    <h1 class="text-sm font-bold tracking-wide text-[#1D1F59] uppercase leading-snug">
+                        Buin Seguro — Ficha de Procedimiento
+                    </h1>
+                    <p class="text-[11px] font-medium text-slate-500">
+                        Central de Despacho y Monitoreo Operativo (MiniCAD)
+                    </p>
                 </div>
-                <p class="text-xs text-gray-500 mt-1">
-                    Emitido: {{ now()->format('d/m/Y H:i:s') }}
+            </div>
+            <div class="text-right shrink-0">
+                <span class="inline-block bg-[#1D1F59] text-white px-2.5 py-0.5 rounded font-mono font-bold text-[11px] tracking-wider">
+                    FOLIO #{{ str_pad($procedure->id, 6, '0', STR_PAD_LEFT) }}
+                </span>
+                <p class="text-[10px] text-slate-500 mt-1 font-mono">
+                    Emitido: {{ now()->format('d/m/Y H:i') }}
                 </p>
-                <p class="text-xs font-bold uppercase mt-0.5">
+                <p class="text-[10px] font-semibold uppercase text-slate-700 mt-0.5">
                     Estado: {{ $procedure->status }}
                 </p>
             </div>

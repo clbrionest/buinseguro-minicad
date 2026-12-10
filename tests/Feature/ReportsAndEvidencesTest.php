@@ -82,7 +82,7 @@ class ReportsAndEvidencesTest extends TestCase
             'status' => 'Pendiente',
         ]);
 
-        Procedure::create([
+        $procOther = Procedure::create([
             'user_id' => $operatorB->id,
             'origin_id' => $this->origin->id,
             'sector_id' => $this->sector->id,
@@ -117,17 +117,26 @@ class ReportsAndEvidencesTest extends TestCase
         $component->set('activeTab', 'calls')
             ->assertSee('+56911112222');
 
-        // Emitir PDF agrupado con ambos casos y marca de agua desactivada
+        // Emitir PDF agrupado intentando incluir un caso ajeno sin acciones propias -> debe filtrarlo y mostrar nombre del operador emisor + logo + formato Carta
         $batchResponse = $this->actingAs($operatorA)
             ->get(route('procedures.print-batch', [
-                'ids' => "{$procA1->id},{$procA2->id}",
+                'ids' => "{$procA1->id},{$procA2->id},{$procOther->id}",
                 'watermark' => '0',
             ]));
 
         $batchResponse->assertStatus(200)
             ->assertSee('Balmaceda 111')
             ->assertSee('San Martín 222')
+            ->assertDontSee('Otro Operador 999')
+            ->assertSee($operatorA->name)
+            ->assertSee('escudo.svg')
+            ->assertSee('size: letter portrait', false)
             ->assertSee('watermark: false', false);
+
+        // Si intenta exportar exclusivamente un caso sin acciones propias -> 403
+        $this->actingAs($operatorA)
+            ->get(route('procedures.print-batch', ['ids' => (string) $procOther->id]))
+            ->assertForbidden();
 
         $this->assertDatabaseHas('audit_logs', ['action' => 'procedure.export']);
     }

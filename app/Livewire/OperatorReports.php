@@ -100,7 +100,8 @@ class OperatorReports extends Component
             ->withCount(['logs', 'evidences'])
             ->where(function ($q) use ($userId) {
                 $q->where('user_id', $userId)
-                    ->orWhereHas('logs', fn ($logQ) => $logQ->where('user_id', $userId));
+                    ->orWhereHas('logs', fn ($logQ) => $logQ->where('user_id', $userId))
+                    ->orWhereHas('evidences', fn ($evQ) => $evQ->where('user_id', $userId));
             })
             ->when($this->startDate !== '', fn ($q) => $q->whereDate('created_at', '>=', $this->startDate))
             ->when($this->endDate !== '', fn ($q) => $q->whereDate('created_at', '<=', $this->endDate))
