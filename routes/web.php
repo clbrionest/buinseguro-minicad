@@ -67,15 +67,28 @@ Route::middleware(['auth'])->group(function () {
             abort(422, 'Debe seleccionar al menos un procedimiento para emitir el informe agrupado.');
         }
 
+        $userId = (int) ($user?->id ?? 0);
+
         $procedures = Procedure::with(['sector', 'procedureType', 'initialProcedureType', 'device', 'origin', 'user', 'logs.user', 'evidences.user', 'patrolAssignment.crew', 'children'])
             ->whereIn('id', array_slice($ids, 0, 50))
             ->orderBy('created_at', 'desc')
             ->get()
-            ->filter(fn (Procedure $p) => $user && $user->canAccessProcedure($p))
+            ->filter(function (Procedure $p) use ($user, $userId) {
+                if (! $user || ! $user->canAccessProcedure($p)) {
+                    return false;
+                }
+
+                // Solo incluir casos en los que el usuario logueado haya tenido alguna acción
+                $createdByUser = (int) $p->user_id === $userId;
+                $loggedByUser = $p->logs->contains(fn ($log) => (int) $log->user_id === $userId);
+                $evidenceByUser = $p->evidences->contains(fn ($ev) => (int) $ev->user_id === $userId);
+
+                return $createdByUser || $loggedByUser || $evidenceByUser;
+            })
             ->values();
 
         if ($procedures->isEmpty()) {
-            abort(403, 'No tienes permisos para visualizar los procedimientos seleccionados.');
+            abort(403, 'Solo puedes exportar en el informe agrupado procedimientos en los que hayas registrado alguna acción.');
         }
 
         $watermark = $request->boolean('watermark', true);
