@@ -56,7 +56,12 @@ class SystemCatalogItem extends Model
         ],
         'call_classifications' => [
             'label' => 'Tipificaciones de Llamadas',
-            'description' => 'Motivos de clasificación para llamadas telefónicas que no generan procedimiento (Información, Pitanza, Derivación, etc.).',
+            'description' => 'Motivos de clasificación para llamadas telefónicas que no generan procedimiento (Información, Pitanza, Derivación, Llamada sin Audio, etc.).',
+            'has_shift_meta' => false,
+        ],
+        'call_note_templates' => [
+            'label' => 'Plantillas de Tipificación de Llamadas',
+            'description' => 'Mensajes precargados reutilizables para agilizar la descripción al tipificar llamadas (ej: reporte de orientador sin novedad, consulta farmacia de turno).',
             'has_shift_meta' => false,
         ],
         'procedure_log_actions' => [
@@ -145,6 +150,71 @@ class SystemCatalogItem extends Model
             'gray', 'slate' => 'bg-slate-100 text-slate-800 border-slate-300',
             default => 'bg-blue-100 text-blue-800 border-blue-300',
         };
+    }
+
+    /**
+     * Devuelve las plantillas precargadas activas para la descripción de tipificación de llamadas.
+     *
+     * @return array<int, array{id: string, name: string, body: string, default_classification: ?string}>
+     */
+    public static function callNoteTemplates(): array
+    {
+        $fallback = [
+            [
+                'id' => 'tpl_orientador_sn',
+                'name' => 'Orientador reporta instalación sin novedad',
+                'body' => 'Orientador [NOMBRE] reporta que instalación [INSTALACIÓN] se encuentra sin novedad.',
+                'default_classification' => 'Información General',
+            ],
+            [
+                'id' => 'tpl_farmacia_turno',
+                'name' => 'Consulta por farmacia de turno',
+                'body' => 'Recurrente [NOMBRE] consulta por farmacia de turno en la comuna. Se entrega información vigente.',
+                'default_classification' => 'Información General',
+            ],
+            [
+                'id' => 'tpl_info_municipal',
+                'name' => 'Consulta información o horario municipal',
+                'body' => 'Recurrente [NOMBRE] solicita información general sobre [SERVICIO / HORARIO].',
+                'default_classification' => 'Información General',
+            ],
+            [
+                'id' => 'tpl_derivacion_tel',
+                'name' => 'Derivación telefónica a organismo externo',
+                'body' => 'Se orienta y deriva llamado de [NOMBRE] a [ORGANISMO EXTERNO] por competencia.',
+                'default_classification' => 'Derivado a otra Institución',
+            ],
+        ];
+
+        try {
+            if (! Schema::hasTable('system_catalog_items')) {
+                return $fallback;
+            }
+
+            $items = self::where('catalog_group', 'call_note_templates')
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get();
+
+            if ($items->isEmpty()) {
+                return $fallback;
+            }
+
+            return $items->map(function (self $item) {
+                $meta = is_array($item->meta) ? $item->meta : [];
+                $body = trim((string) ($meta['body'] ?? ''));
+
+                return [
+                    'id' => (string) $item->id,
+                    'name' => $item->name,
+                    'body' => $body !== '' ? $body : $item->name,
+                    'default_classification' => ! empty($meta['default_classification']) ? (string) $meta['default_classification'] : null,
+                ];
+            })->values()->toArray();
+        } catch (\Throwable) {
+            return $fallback;
+        }
     }
 
     /**

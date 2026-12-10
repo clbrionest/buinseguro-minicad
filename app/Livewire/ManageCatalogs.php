@@ -2,16 +2,17 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use App\Models\Sector;
-use App\Models\ProcedureType;
-use App\Models\Device;
-use App\Models\Origin;
-use App\Models\EventCategory;
-use App\Models\SystemCatalogItem;
 use App\Models\AuditLog;
+use App\Models\Device;
+use App\Models\EventCategory;
+use App\Models\Origin;
+use App\Models\ProcedureType;
+use App\Models\Sector;
+use App\Models\SystemCatalogItem;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\Component;
 
 class ManageCatalogs extends Component
 {
@@ -19,26 +20,43 @@ class ManageCatalogs extends Component
 
     // Variables del formulario general
     public $name = '';
+
     public $editingId = null;
 
     // Variables extra para Categorías / Etiquetas con color e icono
     public $icon = 'fa-tag';
+
     public $color = 'blue';
+
     public $code = '';
+
     public $sort_order = 1;
+
     public $is_active = true;
 
     // Variables extra para Bloques Horarios de Turnos de Operadores (operator_shift_blocks)
     public $shift_start_time = '08:00';
+
     public $shift_end_time = '14:00';
+
     public $min_phone_ops = 2;
+
     public $min_camera_ops = 4;
+
+    // Variables extra para Plantillas de Tipificación de Llamadas (call_note_templates)
+    public $template_body = '';
+
+    public $template_default_classification = '';
 
     // Variables extra para Campos Meta de Tipos de Procedimiento (procedure_types)
     public $metaFields = [];
+
     public $newFieldLabel = '';
+
     public $newFieldType = 'text';
+
     public $newFieldPlaceholder = '';
+
     public $newFieldOptions = '';
 
     public function mount()
@@ -86,7 +104,7 @@ class ManageCatalogs extends Component
             array_keys(SystemCatalogItem::GROUPS)
         );
 
-        if (!in_array($tab, $validTabs, true)) {
+        if (! in_array($tab, $validTabs, true)) {
             return;
         }
 
@@ -107,6 +125,8 @@ class ManageCatalogs extends Component
         $this->shift_end_time = '14:00';
         $this->min_phone_ops = 2;
         $this->min_camera_ops = 4;
+        $this->template_body = '';
+        $this->template_default_classification = '';
         $this->metaFields = [];
         $this->resetNewFieldInputs();
         $this->resetValidation();
@@ -125,17 +145,18 @@ class ManageCatalogs extends Component
         $label = trim($this->newFieldLabel);
         if ($label === '') {
             $this->addError('newFieldLabel', 'Ingrese el nombre o etiqueta del campo meta.');
+
             return;
         }
 
         $key = Str::slug($label, '_');
         if ($key === '') {
-            $key = 'campo_' . (count($this->metaFields) + 1);
+            $key = 'campo_'.(count($this->metaFields) + 1);
         }
 
         $existingKeys = collect($this->metaFields)->pluck('key')->toArray();
         if (in_array($key, $existingKeys)) {
-            $key .= '_' . (count($this->metaFields) + 1);
+            $key .= '_'.(count($this->metaFields) + 1);
         }
 
         $this->metaFields[] = [
@@ -175,7 +196,7 @@ class ManageCatalogs extends Component
         // Reglas de validación estrictas con unicidad por tabla o por grupo de catálogo
         if ($this->isSystemCatalogGroup()) {
             $uniqueRule = Rule::unique('system_catalog_items', 'name')
-                ->where(fn($q) => $q->where('catalog_group', $this->activeTab)->whereNull('deleted_at'));
+                ->where(fn ($q) => $q->where('catalog_group', $this->activeTab)->whereNull('deleted_at'));
             if ($this->editingId) {
                 $uniqueRule->ignore($this->editingId);
             }
@@ -192,6 +213,9 @@ class ManageCatalogs extends Component
                 $rules['shift_end_time'] = ['required', 'regex:/^\d{2}:\d{2}$/'];
                 $rules['min_phone_ops'] = ['required', 'integer', 'min:0', 'max:30'];
                 $rules['min_camera_ops'] = ['required', 'integer', 'min:0', 'max:50'];
+            } elseif ($this->activeTab === 'call_note_templates') {
+                $rules['template_body'] = ['required', 'string', 'min:5', 'max:500'];
+                $rules['template_default_classification'] = ['nullable', 'string', 'max:150'];
             }
         } else {
             $uniqueRule = Rule::unique($tableName, 'name');
@@ -217,6 +241,8 @@ class ManageCatalogs extends Component
             'shift_end_time.regex' => 'El formato de hora de término debe ser HH:MM (ej: 14:00).',
             'min_phone_ops.integer' => 'La dotación de operadores telefónicos debe ser un número entero.',
             'min_camera_ops.integer' => 'La dotación de operadores de cámaras debe ser un número entero.',
+            'template_body.required' => 'El texto del mensaje precargado de la plantilla es obligatorio.',
+            'template_body.min' => 'El texto de la plantilla debe tener al menos 5 caracteres.',
         ]);
 
         $modelClass = $this->getModelClass();
@@ -229,6 +255,13 @@ class ManageCatalogs extends Component
                     'end_time' => $this->shift_end_time,
                     'min_phone_ops' => (int) $this->min_phone_ops,
                     'min_camera_ops' => (int) $this->min_camera_ops,
+                ];
+            } elseif ($this->activeTab === 'call_note_templates') {
+                $meta = [
+                    'body' => trim((string) $this->template_body),
+                    'default_classification' => trim((string) $this->template_default_classification) !== ''
+                        ? trim((string) $this->template_default_classification)
+                        : null,
                 ];
             }
 
@@ -254,7 +287,7 @@ class ManageCatalogs extends Component
                 $data['color'] = $this->color ?: 'blue';
                 $data['is_active'] = (bool) $this->is_active;
             } elseif ($this->activeTab === 'procedure_types') {
-                $data['meta_fields'] = !empty($this->metaFields) ? array_values($this->metaFields) : null;
+                $data['meta_fields'] = ! empty($this->metaFields) ? array_values($this->metaFields) : null;
             }
         }
 
@@ -304,7 +337,7 @@ class ManageCatalogs extends Component
 
         $modelClass = $this->getModelClass();
         $item = $modelClass::find($id);
-        if (!$item) {
+        if (! $item) {
             return;
         }
 
@@ -323,13 +356,16 @@ class ManageCatalogs extends Component
                 $this->shift_end_time = $item->meta['end_time'] ?? '14:00';
                 $this->min_phone_ops = $item->meta['min_phone_ops'] ?? 2;
                 $this->min_camera_ops = $item->meta['min_camera_ops'] ?? 4;
+            } elseif ($this->activeTab === 'call_note_templates' && is_array($item->meta)) {
+                $this->template_body = $item->meta['body'] ?? '';
+                $this->template_default_classification = $item->meta['default_classification'] ?? '';
             }
         } elseif ($this->activeTab === 'event_categories') {
             $this->icon = $item->icon ?: '📌';
             $this->color = $item->color ?: 'blue';
             $this->is_active = (bool) ($item->is_active ?? true);
         } elseif ($this->activeTab === 'procedure_types') {
-            $this->metaFields = is_array($item->meta_fields) && !empty($item->meta_fields)
+            $this->metaFields = is_array($item->meta_fields) && ! empty($item->meta_fields)
                 ? $item->meta_fields
                 : $item->effective_meta_fields;
         }
@@ -342,7 +378,7 @@ class ManageCatalogs extends Component
         $modelClass = $this->getModelClass();
         $item = $modelClass::find($id);
         if ($item && isset($item->is_active)) {
-            $item->update(['is_active' => !$item->is_active]);
+            $item->update(['is_active' => ! $item->is_active]);
             session()->flash('message', 'Estado del registro actualizado.');
         }
     }
@@ -364,7 +400,7 @@ class ManageCatalogs extends Component
                 );
                 session()->flash('message', $this->isSystemCatalogGroup() ? "Registro «{$itemName}» dado de baja (Soft-Delete). Puedes restaurarlo cuando lo necesites." : 'Registro eliminado.');
             }
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             session()->flash('error', 'No se puede eliminar este registro porque está asociado a procedimientos o turnos existentes.');
         }
     }
@@ -373,7 +409,7 @@ class ManageCatalogs extends Component
     {
         abort_unless(auth()->user()?->hasRole('Administrador'), 403);
 
-        if (!$this->isSystemCatalogGroup()) {
+        if (! $this->isSystemCatalogGroup()) {
             return;
         }
 
@@ -410,11 +446,22 @@ class ManageCatalogs extends Component
             $items = $modelClass::orderBy('name')->get();
         }
 
+        $callClassifications = SystemCatalogItem::namesFor('call_classifications', [
+            'Información General',
+            'Pitanza / Broma',
+            'Llamada Cortada',
+            'Llamada sin Audio',
+            'Número Equivocado',
+            'Derivado a otra Institución',
+            'Otro',
+        ]);
+
         return view('livewire.manage-catalogs', [
             'items' => $items,
             'trashedItems' => $trashedItems,
             'presets' => ProcedureType::getPresetTemplates(),
             'systemGroups' => SystemCatalogItem::GROUPS,
+            'callClassifications' => $callClassifications,
         ])->layout('layouts.app');
     }
 }

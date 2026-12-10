@@ -413,8 +413,11 @@
 
     {{-- MODAL 2: TIPIFICACIÓN DE LLAMADA (Broma, Consulta, etc.) --}}
     @if($isClassifyModalOpen)
+        @php
+            $isSinAudioSelected = $this->isClassificationWithoutAudio();
+        @endphp
         <div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-            <div class="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 overflow-hidden">
+            <div class="relative bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden">
                 <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center border-b border-white/10">
                     <h3 class="text-sm font-black flex items-center gap-2">
                         <i class="fa-solid fa-tag text-amber-400"></i>
@@ -428,19 +431,65 @@
                 <div class="p-6 space-y-4">
                     <div>
                         <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Motivo / Clasificación *</label>
-                        <select wire:model="classification" class="w-full text-xs border-gray-300 rounded-lg shadow-xs focus:border-blue-500 focus:ring focus:ring-blue-200">
+                        <select wire:model.live="classification" class="w-full text-xs border-gray-300 rounded-lg shadow-xs focus:border-blue-500 focus:ring focus:ring-blue-200 font-semibold">
                             <option value="">-- Seleccione un motivo --</option>
                             @foreach($callClassifications as $cOption)
                                 <option value="{{ $cOption }}">{{ $cOption }}</option>
                             @endforeach
                         </select>
-                        @error('classification') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        @error('classification') <span class="text-red-500 text-xs mt-1 block font-semibold">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Notas Adicionales (Opcional)</label>
-                        <textarea wire:model="notes" rows="3" class="w-full text-xs border-gray-300 rounded-lg shadow-xs focus:border-blue-500 focus:ring focus:ring-blue-200" placeholder="Ej: Vecino consultaba por horario de feria..."></textarea>
-                        @error('notes') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label class="block text-xs font-bold uppercase text-gray-700">
+                                Descripción del Llamado
+                                @if($isSinAudioSelected)
+                                    <span class="text-[10px] font-medium text-slate-400 normal-case">(Opcional para llamada sin audio)</span>
+                                @else
+                                    <span class="text-red-600">*</span>
+                                @endif
+                            </label>
+
+                            <button type="button"
+                                    wire:click="$toggle('showTemplatePicker')"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[10px]" aria-hidden="true"></i>
+                                <span>{{ $showTemplatePicker ? 'Ocultar plantillas' : 'Usar plantilla' }}</span>
+                            </button>
+                        </div>
+
+                        @if($showTemplatePicker)
+                            <div class="mb-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 max-h-48 overflow-y-auto">
+                                <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 px-1">
+                                    Seleccione una plantilla precargada:
+                                </div>
+                                @forelse($callNoteTemplates ?? [] as $tpl)
+                                    <button type="button"
+                                            wire:key="call-tpl-{{ $tpl['id'] }}"
+                                            wire:click="applyCallNoteTemplate('{{ $tpl['id'] }}')"
+                                            class="w-full text-left p-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 transition">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold text-slate-800">{{ $tpl['name'] }}</span>
+                                            @if(! empty($tpl['default_classification']))
+                                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">
+                                                    {{ $tpl['default_classification'] }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{{ $tpl['body'] }}</p>
+                                    </button>
+                                @empty
+                                    <p class="text-xs text-slate-400 italic px-1">No hay plantillas configuradas.</p>
+                                @endforelse
+                            </div>
+                        @endif
+
+                        <textarea wire:model="notes"
+                                  rows="3"
+                                  class="w-full text-xs border-gray-300 rounded-lg shadow-xs focus:border-blue-500 focus:ring focus:ring-blue-200"
+                                  placeholder="{{ $isSinAudioSelected ? 'Observación opcional...' : 'Describa el motivo del llamado o seleccione una plantilla arriba...' }}"></textarea>
+                        @error('notes') <span class="text-red-500 text-xs mt-1 block font-semibold">{{ $message }}</span> @enderror
                     </div>
                 </div>
 

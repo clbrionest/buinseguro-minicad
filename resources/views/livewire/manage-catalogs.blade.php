@@ -210,6 +210,38 @@
                     </div>
                 @endif
 
+                {{-- CONFIGURACIÓN DE PLANTILLA DE MENSAJE PRECARGADO PARA TIPIFICACIÓN DE LLAMADAS --}}
+                @if($activeTab === 'call_note_templates')
+                    <div class="mt-3 pt-3 border-t border-slate-200 bg-emerald-50/60 rounded-xl p-4 border border-emerald-200 space-y-3">
+                        <h4 class="text-xs font-black uppercase text-emerald-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines text-emerald-600"></i>
+                            <span>Contenido del Mensaje Precargado (Plantilla de Tipificación)</span>
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Texto de la Plantilla *</label>
+                                <textarea wire:model="template_body"
+                                          rows="3"
+                                          placeholder="Ej: Orientador [NOMBRE] reporta que instalación [INSTALACIÓN] se encuentra sin novedad."
+                                          class="w-full rounded-lg border-slate-300 text-sm"></textarea>
+                                @error('template_body') <span class="text-red-600 text-[11px] font-bold block mt-1">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Tipificación Sugerida (Opcional)</label>
+                                <select wire:model="template_default_classification" class="w-full rounded-lg border-slate-300 text-xs font-semibold">
+                                    <option value="">-- Ninguna en particular --</option>
+                                    @foreach($callClassifications ?? [] as $cOpt)
+                                        <option value="{{ $cOpt }}">{{ $cOpt }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="text-[10px] text-slate-500 mt-1.5">
+                                    Si el operador elige esta plantilla y aún no seleccionó un motivo, se preseleccionará automáticamente.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 {{-- CONSTRUCTOR DE CAMPOS META DINÁMICOS PARA TIPOS DE PROCEDIMIENTO --}}
                 @if($activeTab === 'procedure_types')
                     <div class="mt-4 pt-4 border-t border-slate-200 bg-white rounded-xl p-4 border shadow-inner">
@@ -342,6 +374,15 @@
                                                 · <i class="fa-solid fa-headset text-blue-600 mx-0.5"></i>{{ $item->meta['min_phone_ops'] ?? 2 }} Tel.
                                                 · <i class="fa-solid fa-video text-indigo-600 mx-0.5"></i>{{ $item->meta['min_camera_ops'] ?? 4 }} Cám.
                                             </span>
+                                        @elseif($activeTab === 'call_note_templates' && is_array($item->meta))
+                                            <span class="text-[11px] bg-slate-100 border border-slate-300 text-slate-700 px-2.5 py-0.5 rounded font-medium max-w-md truncate" title="{{ $item->meta['body'] ?? '' }}">
+                                                {{ \Illuminate\Support\Str::limit($item->meta['body'] ?? '', 80) }}
+                                            </span>
+                                            @if(! empty($item->meta['default_classification']))
+                                                <span class="text-[10px] bg-amber-100 border border-amber-200 text-amber-800 px-2 py-0.5 rounded font-bold">
+                                                    {{ $item->meta['default_classification'] }}
+                                                </span>
+                                            @endif
                                         @endif
                                     </div>
                                 </td>
