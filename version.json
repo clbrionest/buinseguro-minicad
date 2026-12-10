@@ -1,9 +1,35 @@
 {
-    "version": "1.9.0",
+    "version": "1.9.1",
     "released_at": "2026-12-10",
     "branch": "main",
-    "last_commit": "6c02099",
+    "last_commit": "0202cc7",
     "releases": [
+        {
+            "version": "1.9.1",
+            "date": "2026-12-10",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #31"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "tipificacion-llamadas-plantillas",
+                    "description": "PR #31 (fix/tipificacion-llamadas-plantillas): fix tipificación de llamadas sin descripción"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix en Manage Catalogs, doble declaración de variable"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix tipificación de llamadas sin descripción"
+                }
+            ]
+        },
         {
             "version": "1.9.0",
             "date": "2026-12-10",
