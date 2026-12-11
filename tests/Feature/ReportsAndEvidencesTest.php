@@ -129,9 +129,32 @@ class ReportsAndEvidencesTest extends TestCase
             ->assertSee('San Martín 222')
             ->assertDontSee('Otro Operador 999')
             ->assertSee($operatorA->name)
+            ->assertSee('Firma Operador(a) que Exporta')
+            ->assertSee('V°B° Supervisor(a) Directo')
+            ->assertSee('USO EXCLUSIVO RRHH')
             ->assertSee('escudo.svg')
             ->assertSee('size: letter portrait', false)
-            ->assertSee('watermark: false', false);
+            ->assertSee('watermark: false', false)
+            ->assertDontSee('Ocultar fechas de procedimientos');
+
+        // Supervisor/Admin sí ve controles de fecha de emisión y ocultar fechas de procedimientos
+        $supervisor = User::factory()->create();
+        $supervisor->assignRole('Supervisor');
+        $procSup = Procedure::create([
+            'user_id' => $supervisor->id,
+            'origin_id' => $this->origin->id,
+            'sector_id' => $this->sector->id,
+            'procedure_type_id' => $this->type->id,
+            'initial_procedure_type_id' => $this->type->id,
+            'exact_address' => 'Calle Supervisor 50',
+            'status' => 'Cerrado',
+        ]);
+
+        $this->actingAs($supervisor)
+            ->get(route('procedures.print-batch', ['ids' => (string) $procSup->id]))
+            ->assertStatus(200)
+            ->assertSee('Opciones Supervisión / Admin:')
+            ->assertSee('Ocultar fechas de procedimientos');
 
         // Si intenta exportar exclusivamente un caso sin acciones propias -> 403
         $this->actingAs($operatorA)
