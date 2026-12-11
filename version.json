@@ -1,9 +1,30 @@
 {
-    "version": "1.9.1",
-    "released_at": "2026-12-10",
+    "version": "1.9.2",
+    "released_at": "2026-12-11",
     "branch": "main",
-    "last_commit": "0202cc7",
+    "last_commit": "6553839",
     "releases": [
+        {
+            "version": "1.9.2",
+            "date": "2026-12-11",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #32"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "informe-agrupado-rrhh",
+                    "description": "PR #32 (fix/informe-agrupado-rrhh): fix en detalles de informe agrupado para rrhh"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix en detalles de informe agrupado para rrhh"
+                }
+            ]
+        },
         {
             "version": "1.9.1",
             "date": "2026-12-10",
