@@ -1,9 +1,30 @@
 {
-    "version": "1.9.2",
+    "version": "1.9.3",
     "released_at": "2026-12-11",
     "branch": "main",
-    "last_commit": "6553839",
+    "last_commit": "c7aa5a9",
     "releases": [
+        {
+            "version": "1.9.3",
+            "date": "2026-12-11",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #33"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "informe-agrupado-rrhh",
+                    "description": "PR #33 (fix/informe-agrupado-rrhh): fix para reincoporar detalle de procedimientos"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix para reincoporar detalle de procedimientos"
+                }
+            ]
+        },
         {
             "version": "1.9.2",
             "date": "2026-12-11",

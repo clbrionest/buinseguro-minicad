@@ -3,6 +3,13 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.9.3] - 2026-12-11 — `PR #33`
+**Actualización Automática desde rama principal**
+
+### 🐛 Correcciones (Bug Fixes)
+- **[informe-agrupado-rrhh]** PR #33 (fix/informe-agrupado-rrhh): fix para reincoporar detalle de procedimientos
+- **[sistema]** Fix para reincoporar detalle de procedimientos
+
 ## [v1.9.2] - 2026-12-11 — `PR #32`
 **Actualización Automática desde rama principal**
 
