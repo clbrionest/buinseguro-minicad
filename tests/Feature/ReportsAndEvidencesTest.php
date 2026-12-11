@@ -269,4 +269,24 @@ class ReportsAndEvidencesTest extends TestCase
             ->assertStatus(200)
             ->assertSee('watermark: false', false);
     }
+
+    public function test_mask_sensitive_text_masks_rut_ppu_phone_email_and_caller_name(): void
+    {
+        $raw = 'Se entrevista a Juan Pérez (RUT 12.345.678-K), tel +56 9 8765 4321, correo juan@ejemplo.cl. Vehículo involucrado PPU ABCD-12 y patente ZX-9876 en el lugar.';
+        $masked = Procedure::maskSensitiveText($raw, 'Juan Pérez');
+
+        $this->assertStringNotContainsString('12.345.678-K', $masked);
+        $this->assertStringNotContainsString('ABCD-12', $masked);
+        $this->assertStringNotContainsString('ZX-9876', $masked);
+        $this->assertStringNotContainsString('8765 4321', $masked);
+        $this->assertStringNotContainsString('juan@ejemplo.cl', $masked);
+        $this->assertStringNotContainsString('Juan Pérez', $masked);
+
+        $this->assertStringContainsString('[RUT RESERVADO]', $masked);
+        $this->assertStringContainsString('[PPU RESERVADA]', $masked);
+        $this->assertStringContainsString('[TELÉFONO RESERVADO]', $masked);
+        $this->assertStringContainsString('[EMAIL RESERVADO]', $masked);
+        $this->assertStringContainsString('[INFORMANTE RESERVADO]', $masked);
+        $this->assertStringContainsString('Vehículo involucrado', $masked);
+    }
 }

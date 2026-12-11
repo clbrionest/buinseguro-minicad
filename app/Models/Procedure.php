@@ -327,6 +327,65 @@ class Procedure extends Model
     }
 
     /**
+     * Enmascara patrones de datos sensibles (RUT, PPU/patentes, teléfonos, correos y nombre del informante)
+     * preservando el relato operativo para informes de respaldo RRHH.
+     */
+    public static function maskSensitiveText(?string $text, ?string $callerName = null): string
+    {
+        $result = (string) ($text ?? '');
+        if (trim($result) === '') {
+            return '';
+        }
+
+        // 1. Correos electrónicos
+        $result = (string) preg_replace(
+            '/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/',
+            '[EMAIL RESERVADO]',
+            $result
+        );
+
+        // 2. RUT chileno (con o sin puntos, con guión y dígito verificador)
+        $result = (string) preg_replace(
+            '/\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/',
+            '[RUT RESERVADO]',
+            $result
+        );
+
+        // 3. Teléfonos chilenos (+569..., 9xxxxxxxx, 2xxxxxxxx)
+        $result = (string) preg_replace(
+            '/(?<!\d)(?:\+?56[\s-]?)?(?:9|2)[\s-]?\d{4}[\s-]?\d{4}\b/',
+            '[TELÉFONO RESERVADO]',
+            $result
+        );
+
+        // 4. Patentes / PPU chilenas precedidas por etiqueta (ej: "PPU: abcd-12", "patente ZZ9988")
+        $result = (string) preg_replace(
+            '/\b(ppu|patente)\s*[:#-]?\s*[A-Za-z]{2,4}[-\s]?\d{2,4}\b/i',
+            '$1: [PPU RESERVADA]',
+            $result
+        );
+
+        // 5. Patentes / PPU en mayúsculas sueltas (ABCD-12, ABCD12, AB-1234, AB1234)
+        $result = (string) preg_replace(
+            '/\b(?:[A-Z]{4}[-\s]?\d{2}|[A-Z]{2}[-\s]?\d{4})\b/',
+            '[PPU RESERVADA]',
+            $result
+        );
+
+        // 6. Nombre del informante si aparece en el texto
+        $cleanCaller = trim((string) $callerName);
+        if (mb_strlen($cleanCaller) >= 4 && ! in_array(mb_strtolower($cleanCaller), ['anónimo', 'anonimo', 'vecino', 'vecina'], true)) {
+            $result = (string) preg_replace(
+                '/'.preg_quote($cleanCaller, '/').'/iu',
+                '[INFORMANTE RESERVADO]',
+                $result
+            );
+        }
+
+        return $result;
+    }
+
+    /**
      * Devuelve todas las llamadas asociadas al procedimiento (llamada origen, vinculadas manualmente y de anexos).
      *
      * @return Collection<int, Call>
