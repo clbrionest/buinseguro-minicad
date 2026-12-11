@@ -92,6 +92,7 @@
 <body class="bg-slate-100 text-slate-900 py-6 px-4"
       x-data="{
           rrhhMode: true,
+          includeMaskedDetail: true,
           pageWatermark: true,
           watermark: {{ $watermark ? 'true' : 'false' }},
           hideProcedureDates: false,
@@ -119,9 +120,16 @@
 
             <div class="flex flex-wrap items-center gap-2.5">
                 <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 cursor-pointer select-none bg-white/10 px-2.5 py-1.5 rounded-md border border-white/15"
-                       title="Oculta datos personales delicados (informantes, teléfonos, direcciones exactas, relatos detallados y fotografías)">
+                       title="Oculta datos personales delicados (informantes, teléfonos, direcciones exactas y fotografías)">
                     <input type="checkbox" x-model="rrhhMode" class="rounded border-slate-400 text-[#94C11E] focus:ring-[#94C11E]">
-                    <span>Ocultar datos delicados (RRHH)</span>
+                    <span>Modo RRHH</span>
+                </label>
+
+                <label x-show="rrhhMode"
+                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 cursor-pointer select-none bg-white/10 px-2.5 py-1.5 rounded-md border border-white/15"
+                       title="Muestra el detalle de cada actuación enmascarando automáticamente RUT, PPU/patentes, teléfonos y correos">
+                    <input type="checkbox" x-model="includeMaskedDetail" class="rounded border-slate-400 text-[#94C11E] focus:ring-[#94C11E]">
+                    <span>Detalle (enmascarado)</span>
                 </label>
 
                 <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 cursor-pointer select-none bg-white/10 px-2.5 py-1.5 rounded-md border border-white/15">
@@ -364,9 +372,9 @@
                         <thead>
                             <tr class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200 text-[9.5px]">
                                 <th x-show="!hideProcedureDates" class="py-1.5 px-2 text-left w-28">Fecha / Hora</th>
-                                <th class="py-1.5 px-2 text-left w-40">Tipo de Gestión</th>
-                                <th class="py-1.5 px-2 text-left" x-show="!rrhhMode" style="display: none;">Detalle</th>
-                                <th class="py-1.5 px-2 text-left">Funcionario</th>
+                                <th class="py-1.5 px-2 text-left w-36">Tipo de Gestión</th>
+                                <th class="py-1.5 px-2 text-left" x-show="!rrhhMode || includeMaskedDetail">Detalle</th>
+                                <th class="py-1.5 px-2 text-left w-28">Funcionario</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-200">
@@ -374,7 +382,10 @@
                                 <tr class="avoid-break">
                                     <td x-show="!hideProcedureDates" class="py-1 px-2 font-mono text-slate-600 whitespace-nowrap">{{ $log->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="py-1 px-2 font-semibold text-slate-800">{{ $log->action_type }}</td>
-                                    <td class="py-1 px-2 text-slate-700" x-show="!rrhhMode" style="display: none;">{{ $log->description }}</td>
+                                    <td class="py-1 px-2 text-slate-700" x-show="!rrhhMode || includeMaskedDetail">
+                                        <span x-show="rrhhMode">{{ \App\Models\Procedure::maskSensitiveText($log->description, $procedure->caller_name) }}</span>
+                                        <span x-show="!rrhhMode" style="display: none;">{{ $log->description }}</span>
+                                    </td>
                                     <td class="py-1 px-2 text-slate-600">{{ $log->user->name ?? 'Sistema' }}</td>
                                 </tr>
                             @endforeach
