@@ -449,4 +449,27 @@ class ProcedureLogStageWorkflowTest extends TestCase
         $this->assertSame('Información General', $call->classification);
         $this->assertStringContainsString('Orientador [NOMBRE]', (string) $call->notes);
     }
+
+    public function test_procedure_closure_and_logs_accept_long_inspector_reports_above_2000_chars(): void
+    {
+        $operator = $this->createOperator();
+        $procedure = $this->createProcedure($operator, 'En el Lugar');
+
+        $longReport = str_repeat("Informe detallado del inspector en terreno con antecedentes completos del procedimiento.\n", 45);
+        $this->assertGreaterThan(3500, mb_strlen($longReport));
+
+        Livewire::actingAs($operator)
+            ->test(ShowProcedure::class, ['procedure' => $procedure])
+            ->set('action_type', 'Cierre de Procedimiento')
+            ->set('closure_resolution', 'SOLUCIONADO EN EL LUGAR')
+            ->set('description', $longReport)
+            ->call('saveLog')
+            ->assertHasNoErrors();
+
+        $procedure->refresh();
+        $this->assertSame('Cerrado', $procedure->status);
+        $savedLog = $procedure->logs()->latest('id')->first();
+        $this->assertNotNull($savedLog);
+        $this->assertGreaterThan(3500, mb_strlen($savedLog->description));
+    }
 }

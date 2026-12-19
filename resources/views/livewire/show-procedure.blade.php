@@ -905,14 +905,21 @@
                         </div>
                     @endif
 
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-600">
-                            Descripción Detallada de la Actuación
-                            @if($isDerivation || $isClosure)
-                                <span class="text-[10px] font-semibold text-slate-400 normal-case">(Opcional si el detalle ya queda cubierto arriba)</span>
-                            @endif
-                        </label>
-                        <textarea wire:model="description" rows="3" class="mt-1 w-full rounded-lg border-slate-300 shadow-sm text-sm" placeholder="{{ $descriptionPlaceholder }}"></textarea>
+                    <div x-data="{ charCount: {{ mb_strlen((string) $description) }} }">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="block text-xs font-bold uppercase text-slate-600">
+                                {{ $isClosure ? 'Informe de Cierre / Detalle Final' : 'Descripción Detallada de la Actuación' }}
+                                @if($isDerivation || $isClosure)
+                                    <span class="text-[10px] font-semibold text-slate-400 normal-case">(Opcional si el detalle ya queda cubierto arriba)</span>
+                                @endif
+                            </label>
+                            <span class="text-[10px] font-mono text-slate-400" x-text="charCount.toLocaleString('es-CL') + ' / 20.000'"></span>
+                        </div>
+                        <textarea wire:model="description"
+                                  @input="charCount = $event.target.value.length"
+                                  rows="{{ $isClosure ? 6 : 3 }}"
+                                  class="mt-1 w-full rounded-lg border-slate-300 shadow-sm text-sm"
+                                  placeholder="{{ $descriptionPlaceholder }}"></textarea>
                         @error('description') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
 
@@ -1024,7 +1031,7 @@
                                     </div>
                                 </div>
                             @else
-                                <p class="text-sm text-slate-700 mb-1.5">{{ $log->description }}</p>
+                                <p class="text-sm text-slate-700 mb-1.5 whitespace-pre-line">{{ $log->description }}</p>
                             @endif
 
                             <p class="text-[11px] text-slate-400 font-bold">Registrado por: {{ $log->user->name ?? 'Sistema' }}</p>
