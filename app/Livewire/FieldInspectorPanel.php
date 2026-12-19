@@ -353,15 +353,16 @@ class FieldInspectorPanel extends Component
         if ($isDerivation) {
             $rules['quick_external_agency'] = 'required|string|max:255';
             $messages['quick_external_agency.required'] = 'Seleccione el organismo externo.';
-            $rules['quick_note'] = 'nullable|string|max:2000';
+            $rules['quick_note'] = 'nullable|string|max:20000';
         } elseif ($isClosure) {
             $rules['quick_closure_resolution'] = 'required|string|max:255';
             $messages['quick_closure_resolution.required'] = 'Seleccione la resolución de cierre.';
-            $rules['quick_note'] = 'nullable|string|max:2000';
+            $rules['quick_note'] = 'nullable|string|max:20000';
         } else {
-            $rules['quick_note'] = 'required_without:quick_photo|nullable|string|max:2000';
+            $rules['quick_note'] = 'required_without:quick_photo|nullable|string|max:20000';
             $messages['quick_note.required_without'] = 'Escriba una novedad o adjunte una fotografía.';
         }
+        $messages['quick_note.max'] = 'La novedad o informe no puede superar los 20.000 caracteres.';
 
         $this->validate($rules, $messages);
 

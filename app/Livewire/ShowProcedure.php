@@ -558,16 +558,17 @@ class ShowProcedure extends Component
                 $messages['custom_external_agency.required'] = 'Especifique el nombre del organismo externo.';
             }
             $rules['external_reference'] = 'nullable|string|max:150';
-            $rules['description'] = 'nullable|string|max:2000';
+            $rules['description'] = 'nullable|string|max:20000';
         } elseif ($isClosure) {
             $rules['closure_resolution'] = 'required|string|max:255';
             $messages['closure_resolution.required'] = 'Seleccione la resolución final para cerrar el procedimiento.';
-            $rules['description'] = 'nullable|string|max:2000';
+            $rules['description'] = 'nullable|string|max:20000';
         } else {
             $hasAnyPhoto = ! empty($this->photo) || (is_array($this->photos) && count($this->photos) > 0);
-            $rules['description'] = ($hasAnyPhoto ? 'nullable' : 'required').'|string|max:2000';
+            $rules['description'] = ($hasAnyPhoto ? 'nullable' : 'required').'|string|max:20000';
             $messages['description.required'] = 'Ingrese el detalle de la actuación o adjunte al menos una evidencia fotográfica.';
         }
+        $messages['description.max'] = 'La descripción no puede superar los 20.000 caracteres.';
 
         $this->validate($rules, $messages);
 
@@ -967,7 +968,9 @@ class ShowProcedure extends Component
         }
 
         $this->validate([
-            'editing_log_description' => 'required|string|max:2000',
+            'editing_log_description' => 'required|string|max:20000',
+        ], [
+            'editing_log_description.max' => 'La anotación no puede superar los 20.000 caracteres.',
         ]);
 
         $oldDescription = $log->description;

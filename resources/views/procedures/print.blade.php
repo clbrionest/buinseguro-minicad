@@ -241,7 +241,7 @@
                         <tr>
                             <td class="py-2 px-3 font-mono whitespace-nowrap">{{ $log->created_at->format('d/m/Y H:i:s') }}</td>
                             <td class="py-2 px-3 font-bold text-gray-800">{{ $log->action_type }}</td>
-                            <td class="py-2 px-3 text-gray-700">{{ $log->description }}</td>
+                            <td class="py-2 px-3 text-gray-700 whitespace-pre-line">{{ $log->description }}</td>
                             <td class="py-2 px-3 text-gray-600">{{ $log->user->name ?? 'Sistema' }}</td>
                         </tr>
                     @endforeach

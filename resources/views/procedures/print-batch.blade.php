@@ -382,7 +382,7 @@
                                 <tr class="avoid-break">
                                     <td x-show="!hideProcedureDates" class="py-1 px-2 font-mono text-slate-600 whitespace-nowrap">{{ $log->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="py-1 px-2 font-semibold text-slate-800">{{ $log->action_type }}</td>
-                                    <td class="py-1 px-2 text-slate-700" x-show="!rrhhMode || includeMaskedDetail">
+                                    <td class="py-1 px-2 text-slate-700 whitespace-pre-line" x-show="!rrhhMode || includeMaskedDetail">
                                         <span x-show="rrhhMode">{{ \App\Models\Procedure::maskSensitiveText($log->description, $procedure->caller_name) }}</span>
                                         <span x-show="!rrhhMode" style="display: none;">{{ $log->description }}</span>
                                     </td>
