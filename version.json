@@ -1,9 +1,30 @@
 {
-    "version": "1.9.3",
-    "released_at": "2026-12-11",
+    "version": "1.9.4",
+    "released_at": "2026-12-19",
     "branch": "main",
-    "last_commit": "c7aa5a9",
+    "last_commit": "335506b",
     "releases": [
+        {
+            "version": "1.9.4",
+            "date": "2026-12-19",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #34"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "limite-caracteres-bitacora",
+                    "description": "PR #34 (fix/limite-caracteres-bitacora): fix límite de caracteres en bitacora"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix límite de caracteres en bitacora"
+                }
+            ]
+        },
         {
             "version": "1.9.3",
             "date": "2026-12-11",

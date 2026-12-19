@@ -3,6 +3,13 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.9.4] - 2026-12-19 — `PR #34`
+**Actualización Automática desde rama principal**
+
+### 🐛 Correcciones (Bug Fixes)
+- **[limite-caracteres-bitacora]** PR #34 (fix/limite-caracteres-bitacora): fix límite de caracteres en bitacora
+- **[sistema]** Fix límite de caracteres en bitacora
+
 ## [v1.9.3] - 2026-12-11 — `PR #33`
 **Actualización Automática desde rama principal**
 
