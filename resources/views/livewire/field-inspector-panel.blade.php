@@ -1,4 +1,4 @@
-<div class="py-4 max-w-3xl mx-auto px-3 sm:px-6" wire:poll.10s
+<div class="py-4 max-w-3xl mx-auto px-3 sm:px-6" @if(! $activeReportProcedure) wire:poll.10s @endif
      x-data="{
          sendingGps: false,
          arrivingCaseId: null,
@@ -470,7 +470,7 @@
         </div>
 
         @if($proceduresTab === 'active')
-        <div class="space-y-4">
+        <div wire:key="field-tab-active" class="space-y-4">
             @forelse($assignedProcedures as $proc)
                 @php
                     $sla = $proc->sla_traffic_light;
@@ -478,7 +478,7 @@
                         ? "{$proc->latitude},{$proc->longitude}"
                         : urlencode($proc->exact_address . ', Buin, Chile');
                 @endphp
-                <div class="bg-ui-card text-ui-fg rounded-xl shadow-xs border border-ui-border border-l-4 {{ $proc->status === 'En Camino' ? 'border-l-brand-cobalt dark:border-l-brand-cobalt-mid' : 'border-l-state-progress' }} p-4">
+                <div wire:key="active-proc-card-{{ $proc->id }}" class="bg-ui-card text-ui-fg rounded-xl shadow-xs border border-ui-border border-l-4 {{ $proc->status === 'En Camino' ? 'border-l-brand-cobalt dark:border-l-brand-cobalt-mid' : 'border-l-state-progress' }} p-4">
                     <div class="flex flex-wrap justify-between items-start gap-2 mb-2.5">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -671,7 +671,7 @@
         </div>
         @else
             {{-- CASOS CERRADOS RECIENTES DEL TURNO (SOLO LECTURA EN MODO TERRENO) --}}
-            <div class="space-y-3">
+            <div wire:key="field-tab-recent" class="space-y-3">
                 @forelse($recentClosedProcedures as $closedProc)
                     <div wire:key="recent-closed-{{ $closedProc->id }}" class="bg-ui-card text-ui-fg rounded-xl border border-ui-border p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-xs">
                         <div>
@@ -740,11 +740,13 @@
     @endif
 
     {{-- MODAL DEDICADO: INFORME DE TERRENO DEL INSPECTOR (OPTIMIZADO PARA MÓVIL) --}}
+    <div wire:key="field-report-modal-shell">
     @if($activeReportProcedure)
         @php
             $isReportClosed = $activeReportProcedure->status === 'Cerrado';
         @endphp
-        <div class="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+        <div wire:key="field-report-modal-{{ $activeReportProcedure->id }}"
+             class="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
              role="dialog"
              aria-modal="true"
              aria-labelledby="field-report-title"
@@ -969,5 +971,6 @@
             </div>
         </div>
     @endif
+    </div>
 
 </div>
