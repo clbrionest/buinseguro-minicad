@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.15.0] - 2026-12-23 — `PR #41`
+**Fix/ corrige error en dirección de paquete DeckGL**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[analisis-geoespacial]** PR #41 (feat/analisis-geoespacial): fix/ corrige error en dirección de paquete DeckGL
+
 ## [v1.14.0] - 2026-12-23 — `PR #40`
 **Modulo de analisis geoespacial v1**
 

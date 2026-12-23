@@ -1,9 +1,25 @@
 {
-    "version": "1.14.0",
+    "version": "1.15.0",
     "released_at": "2026-12-23",
     "branch": "main",
-    "last_commit": "a3aaa50",
+    "last_commit": "dda99a5",
     "releases": [
+        {
+            "version": "1.15.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Fix/ corrige error en dirección de paquete DeckGL",
+            "pr_refs": [
+                "PR #41"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "analisis-geoespacial",
+                    "description": "PR #41 (feat/analisis-geoespacial): fix/ corrige error en dirección de paquete DeckGL"
+                }
+            ]
+        },
         {
             "version": "1.14.0",
             "date": "2026-12-23",
