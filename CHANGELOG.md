@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.13.0] - 2026-12-23 — `PR #39`
+**Fix: morphDOM en modal de la vista de inspector**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[informe-terreno-inspector]** PR #39 (feat/informe-terreno-inspector): fix: morphDOM en modal de la vista de inspector
+
 ## [v1.12.0] - 2026-12-23 — `PR #38`
 **Feat: informe inspector terreno + gestion de imagenes**
 
