@@ -453,14 +453,23 @@
 
     {{-- SECCIÓN 1: PROCEDIMIENTOS ASIGNADOS AL MÓVIL --}}
     <div class="mb-6">
-        <div class="flex justify-between items-center mb-3">
-            <h2 class="text-sm font-extrabold text-ui-fg uppercase tracking-wider flex items-center gap-2">
-                <i class="fa-solid fa-clipboard-list text-brand-cobalt dark:text-brand-cobalt-mid" aria-hidden="true"></i>
-                <span>Procedimientos Asignados ({{ $assignedProcedures->count() }})</span>
-            </h2>
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div class="inline-flex rounded-lg border border-ui-border bg-ui-card p-1 text-xs font-bold shadow-xs">
+                <button type="button"
+                        wire:click="$set('proceduresTab', 'active')"
+                        class="px-3 py-1.5 rounded-md transition {{ $proceduresTab === 'active' ? 'bg-brand-cobalt text-white dark:bg-brand-cobalt-mid dark:text-brand-black' : 'text-ui-muted hover:text-ui-fg' }}">
+                    Activos ({{ $assignedProcedures->count() }})
+                </button>
+                <button type="button"
+                        wire:click="$set('proceduresTab', 'recent')"
+                        class="px-3 py-1.5 rounded-md transition {{ $proceduresTab === 'recent' ? 'bg-brand-cobalt text-white dark:bg-brand-cobalt-mid dark:text-brand-black' : 'text-ui-muted hover:text-ui-fg' }}">
+                    Cerrados Recientes ({{ $recentClosedProcedures->count() }})
+                </button>
+            </div>
             <span class="text-xs text-ui-muted font-mono cad-tabular">Sincronización 10s</span>
         </div>
 
+        @if($proceduresTab === 'active')
         <div class="space-y-4">
             @forelse($assignedProcedures as $proc)
                 @php
@@ -585,18 +594,18 @@
                             @endif
                         </div>
 
-                        {{-- 3. Novedad / Foto Rápida o Ficha Completa --}}
+                        {{-- 3. Informe de Terreno (Formulario Dedicado) o Nota Rápida --}}
                         <div class="flex gap-1.5">
-                            <button type="button" wire:click="openQuickNote({{ $proc->id }})"
-                                    class="min-h-[44px] flex-1 bg-brand-cobalt hover:bg-brand-cobalt-deep text-brand-white dark:bg-brand-cobalt-mid dark:text-brand-black font-bold py-2.5 px-3 rounded-lg text-xs inline-flex items-center justify-center gap-1.5 transition">
-                                <i class="fa-solid fa-camera" aria-hidden="true"></i>
-                                <span>Nota / Foto</span>
+                            <button type="button" wire:click="openFieldReport({{ $proc->id }})"
+                                    class="min-h-[44px] flex-1 bg-brand-cobalt hover:bg-brand-cobalt-deep text-brand-white dark:bg-brand-cobalt-mid dark:text-brand-black font-extrabold py-2.5 px-3 rounded-lg text-xs inline-flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-file-pen" aria-hidden="true"></i>
+                                <span>Informe Terreno</span>
                             </button>
-                            <a href="{{ route('procedures.show', $proc->id) }}"
-                               class="min-h-[44px] bg-ui-subtle hover:bg-ui-border text-ui-fg border border-ui-border font-bold py-2.5 px-3 rounded-lg text-xs flex items-center justify-center gap-1 transition">
-                                <span>Ficha</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
-                            </a>
+                            <button type="button" wire:click="openQuickNote({{ $proc->id }})"
+                                    title="Nota o foto rápida"
+                                    class="min-h-[44px] bg-ui-subtle hover:bg-ui-border text-ui-fg border border-ui-border font-bold py-2.5 px-3 rounded-lg text-xs flex items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                            </button>
                         </div>
                     </div>
 
@@ -658,10 +667,45 @@
                 <x-cad.empty-state
                     icon="fa-solid fa-car-on"
                     title="Sin procedimientos activos asignados a este móvil"
-                    description="Manténgase atento a las instrucciones de Central o en patrullaje preventivo."
-                />
             @endforelse
         </div>
+        @else
+            {{-- CASOS CERRADOS RECIENTES DEL TURNO (SOLO LECTURA EN MODO TERRENO) --}}
+            <div class="space-y-3">
+                @forelse($recentClosedProcedures as $closedProc)
+                    <div wire:key="recent-closed-{{ $closedProc->id }}" class="bg-ui-card text-ui-fg rounded-xl border border-ui-border p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-xs">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-extrabold font-mono bg-slate-200 dark:bg-slate-700 text-ui-fg px-2 py-0.5 rounded">#{{ $closedProc->id }}</span>
+                                <x-cad.procedure-status :status="$closedProc->status" />
+                                <span class="text-[11px] font-mono text-ui-muted">
+                                    Cerrado {{ $closedProc->closed_at?->format('H:i') ?? $closedProc->updated_at->format('H:i') }} hrs
+                                </span>
+                            </div>
+                            <h3 class="text-sm font-extrabold text-ui-fg mt-1">{{ $closedProc->procedureType->name ?? 'Procedimiento' }}</h3>
+                            <p class="text-xs text-ui-muted">{{ $closedProc->sector->name ?? '' }} — {{ $closedProc->exact_address }}</p>
+                            @if($closedProc->closure_resolution)
+                                <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                                    {{ $closedProc->closure_resolution }}
+                                </span>
+                            @endif
+                        </div>
+                        <button type="button"
+                                wire:click="openFieldReport({{ $closedProc->id }})"
+                                class="min-h-[40px] w-full sm:w-auto px-3.5 py-2 rounded-lg border border-ui-border bg-ui-subtle hover:bg-ui-border text-ui-fg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition shrink-0">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                            <span>Ver Informe</span>
+                        </button>
+                    </div>
+                @empty
+                    <x-cad.empty-state
+                        icon="fa-solid fa-clock-rotate-left"
+                        title="Sin procedimientos cerrados recientes"
+                        description="Aquí aparecerán los casos cerrados en las últimas 12 horas."
+                    />
+                @endforelse
+            </div>
+        @endif
     </div>
 
     {{-- SECCIÓN 2: REPORTES DE CONTINGENCIA / EVENTOS MASIVOS ASIGNADOS AL MÓVIL --}}
@@ -691,6 +735,237 @@
                         </button>
                     </div>
                 @endforeach
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL DEDICADO: INFORME DE TERRENO DEL INSPECTOR (OPTIMIZADO PARA MÓVIL) --}}
+    @if($activeReportProcedure)
+        @php
+            $isReportClosed = $activeReportProcedure->status === 'Cerrado';
+        @endphp
+        <div class="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="field-report-title"
+             x-data="{
+                 draftKey: 'cad_field_draft_{{ $activeReportProcedure->id }}',
+                 draftRestored: false,
+                 charCount: {{ mb_strlen((string) $report_text) }},
+                 init() {
+                     @if(! $isReportClosed)
+                     try {
+                         const saved = localStorage.getItem(this.draftKey);
+                         if (saved && (!$wire.get('report_text') || $wire.get('report_text').trim() === '')) {
+                             $wire.set('report_text', saved);
+                             this.charCount = saved.length;
+                             this.draftRestored = true;
+                         }
+                     } catch (_) {}
+                     @endif
+                     window.addEventListener('field-report-saved', (ev) => {
+                         const savedId = ev.detail?.procedureId || ev.detail?.[0]?.procedureId;
+                         if (Number(savedId) === {{ $activeReportProcedure->id }}) {
+                             try { localStorage.removeItem(this.draftKey); } catch (_) {}
+                         }
+                     });
+                 },
+                 persistDraft(val) {
+                     this.charCount = val.length;
+                     try {
+                         if (val.trim() === '') {
+                             localStorage.removeItem(this.draftKey);
+                         } else {
+                             localStorage.setItem(this.draftKey, val);
+                         }
+                     } catch (_) {}
+                 }
+             }"
+             @keydown.escape.window="$wire.closeFieldReport()">
+            <div class="relative bg-ui-card text-ui-fg w-full sm:max-w-2xl sm:rounded-2xl rounded-t-2xl shadow-2xl border border-ui-border overflow-hidden max-h-[94vh] flex flex-col">
+                <div class="px-5 py-3.5 bg-ui-sidebar text-brand-white flex items-center justify-between gap-3 shrink-0">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-black text-xs bg-brand-lime text-brand-black px-2 py-0.5 rounded">#{{ $activeReportProcedure->id }}</span>
+                            <x-cad.procedure-status :status="$activeReportProcedure->status" class="bg-white/15! text-white! border-white/25!" />
+                        </div>
+                        <h3 id="field-report-title" class="text-sm sm:text-base font-extrabold truncate mt-1">
+                            {{ $activeReportProcedure->procedureType->name ?? 'Procedimiento' }}
+                        </h3>
+                        <p class="text-[11px] text-brand-cobalt-light truncate">
+                            {{ $activeReportProcedure->sector->name ?? '' }} — {{ $activeReportProcedure->exact_address }}
+                        </p>
+                    </div>
+                    <button type="button" wire:click="closeFieldReport" aria-label="Cerrar informe" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                    @if(! $isReportClosed)
+                        <form wire:submit.prevent="saveFieldReport" class="space-y-4">
+                            <div class="p-3.5 rounded-xl bg-ui-subtle border border-ui-border space-y-3">
+                                <div class="text-xs font-extrabold uppercase text-ui-fg flex items-center gap-1.5">
+                                    <i class="fa-solid fa-list-check text-brand-cobalt dark:text-brand-cobalt-mid" aria-hidden="true"></i>
+                                    <span>Antecedentes del Caso</span>
+                                </div>
+
+                                @if(count($reportMetaFields) > 0)
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        @foreach($reportMetaFields as $field)
+                                            @php $canEdit = $field['editable'] ?? true; @endphp
+                                            <div>
+                                                <label class="block text-[11px] font-bold text-ui-muted mb-0.5">
+                                                    {{ $field['label'] }}
+                                                    @if(! $canEdit) <i class="fa-solid fa-lock text-[9px] ml-1" title="Registrado por otro usuario"></i> @endif
+                                                </label>
+                                                <input type="text"
+                                                       wire:model="reportMetaValues.{{ $field['key'] }}"
+                                                       @disabled(! $canEdit)
+                                                       placeholder="{{ $field['placeholder'] ?? '' }}"
+                                                       class="w-full rounded-lg border-ui-border bg-ui-card text-ui-fg text-xs py-1.5 {{ ! $canEdit ? 'opacity-60 cursor-not-allowed' : '' }}">
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+
+                                <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-2 border-t border-ui-border">
+                                    <input type="text" wire:model="reportCustomMetaLabel" placeholder="Nuevo dato (ej: PPU)" class="sm:col-span-2 rounded-lg border-ui-border bg-ui-card text-ui-fg text-xs py-1.5">
+                                    <input type="text" wire:model="reportCustomMetaValue" placeholder="Valor" class="sm:col-span-2 rounded-lg border-ui-border bg-ui-card text-ui-fg text-xs py-1.5">
+                                    <button type="button" wire:click="addReportCustomMeta" class="sm:col-span-1 py-1.5 px-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">
+                                        + Añadir
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-ui-muted mb-1">Tipo de Registro</label>
+                                    <select wire:model.live="report_action_type" class="w-full rounded-lg border-ui-border bg-ui-card text-ui-fg text-sm font-bold">
+                                        <option value="Novedad Terreno">Avance / Novedad</option>
+                                        <option value="Derivación Externa">Derivación a Externo</option>
+                                        <option value="Cierre de Procedimiento">Informe Final y Cierre</option>
+                                    </select>
+                                </div>
+
+                                @if($report_action_type === 'Derivación Externa')
+                                    <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-2">
+                                        <select wire:model="report_external_agency" class="w-full rounded-lg border-ui-border bg-ui-card text-ui-fg text-xs font-semibold">
+                                            <option value="">-- Organismo externo * --</option>
+                                            @foreach($externalAgencies ?? [] as $agency)
+                                                <option value="{{ $agency }}">{{ $agency }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('report_external_agency') <span class="text-priority-critical text-xs block">{{ $message }}</span> @enderror
+
+                                        <label class="inline-flex items-center gap-2 text-xs font-bold text-ui-fg cursor-pointer">
+                                            <input type="checkbox" wire:model="report_close_after_derivation" class="rounded border-ui-border text-emerald-600">
+                                            <span>Cerrar procedimiento tras derivar</span>
+                                        </label>
+                                    </div>
+                                @elseif($report_action_type === 'Cierre de Procedimiento')
+                                    <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                                        <select wire:model="report_closure_resolution" class="w-full rounded-lg border-ui-border bg-ui-card text-ui-fg text-xs font-semibold">
+                                            <option value="">-- Resolución de cierre * --</option>
+                                            @foreach($closureResolutions ?? [] as $resOption)
+                                                <option value="{{ $resOption }}">{{ $resOption }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('report_closure_resolution') <span class="text-priority-critical text-xs block mt-1">{{ $message }}</span> @enderror
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <label class="text-xs font-bold uppercase text-ui-muted">Relato / Informe</label>
+                                    <div class="flex items-center gap-2 text-[10px] font-mono text-ui-muted">
+                                        <span x-show="draftRestored" class="text-emerald-600 dark:text-emerald-400 font-bold">Borrador recuperado</span>
+                                        <span x-text="charCount.toLocaleString('es-CL') + ' / 20.000'"></span>
+                                    </div>
+                                </div>
+                                <textarea wire:model="report_text"
+                                          @input="persistDraft($event.target.value)"
+                                          rows="6"
+                                          placeholder="Redacte lo constatado en terreno..."
+                                          class="w-full rounded-xl border-ui-border bg-ui-card text-ui-fg text-sm leading-relaxed"></textarea>
+                                @error('report_text') <span class="text-priority-critical text-xs block mt-1">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-ui-subtle border border-ui-border space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="text-xs font-bold text-ui-fg">📷 Fotografías (hasta 10, compresión automática)</label>
+                                    <input type="file"
+                                           multiple
+                                           accept="image/*"
+                                           @change="window.cadUploadCompressedFiles($event.target, $wire, 'report_photos')"
+                                           class="text-xs text-ui-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-cobalt/10 file:text-brand-cobalt">
+                                </div>
+                                <div wire:loading wire:target="report_photos" class="text-xs font-semibold text-brand-cobalt dark:text-brand-cobalt-light">
+                                    <i class="fa-solid fa-circle-notch fa-spin mr-1" aria-hidden="true"></i> Procesando imágenes...
+                                </div>
+
+                                @if(! empty($report_photos))
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach($report_photos as $rIdx => $tempImg)
+                                            <div wire:key="rep-temp-img-{{ $rIdx }}" class="relative">
+                                                <img src="{{ $tempImg->temporaryUrl() }}" class="h-14 w-14 object-cover rounded-lg border border-ui-border">
+                                                <button type="button"
+                                                        wire:click="removeReportPendingPhoto({{ $rIdx }})"
+                                                        class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-black inline-flex items-center justify-center">
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                @error('report_photos') <span class="text-priority-critical text-xs block">{{ $message }}</span> @enderror
+                                @error('report_photos.*') <span class="text-priority-critical text-xs block">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="flex justify-end gap-2 pt-2">
+                                <x-cad.button type="button" variant="secondary" wire:click="closeFieldReport">Cerrar</x-cad.button>
+                                <x-cad.button type="submit" variant="accent">
+                                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                                    <span>{{ $report_action_type === 'Cierre de Procedimiento' ? 'Enviar y Cerrar Caso' : 'Guardar Informe' }}</span>
+                                </x-cad.button>
+                            </div>
+                        </form>
+                    @else
+                        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                            Procedimiento cerrado{{ $activeReportProcedure->closure_resolution ? ' — '.$activeReportProcedure->closure_resolution : '' }}. Vista de solo lectura.
+                        </div>
+                    @endif
+
+                    @if($activeReportProcedure->evidences->count() > 0)
+                        <div class="space-y-2 pt-3 border-t border-ui-border">
+                            <h4 class="text-xs font-extrabold uppercase text-ui-muted">Evidencias Cargadas ({{ $activeReportProcedure->evidences->count() }})</h4>
+                            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                @foreach($activeReportProcedure->evidences as $ev)
+                                    <a href="{{ asset('storage/'.$ev->file_path) }}" target="_blank" class="block rounded-lg overflow-hidden border border-ui-border">
+                                        <img src="{{ asset('storage/'.$ev->file_path) }}" class="w-full h-20 object-cover">
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="space-y-2 pt-3 border-t border-ui-border">
+                        <h4 class="text-xs font-extrabold uppercase text-ui-muted">Bitácora del Caso ({{ $activeReportProcedure->logs->count() }})</h4>
+                        <div class="space-y-2 max-h-56 overflow-y-auto">
+                            @foreach($activeReportProcedure->logs->sortByDesc('created_at') as $log)
+                                <div class="p-2.5 rounded-lg bg-ui-subtle border border-ui-border text-xs">
+                                    <div class="flex justify-between items-center gap-2 font-bold">
+                                        <span class="text-ui-fg">{{ $log->action_type }}</span>
+                                        <span class="font-mono text-[10px] text-ui-muted">{{ $log->created_at->format('d/m H:i') }}</span>
+                                    </div>
+                                    <p class="text-ui-fg/90 mt-1 whitespace-pre-line">{{ $log->description }}</p>
+                                    <span class="text-[10px] text-ui-muted block mt-1">{{ $log->user->name ?? 'Sistema' }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     @endif
