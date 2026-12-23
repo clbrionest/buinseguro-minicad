@@ -1,9 +1,25 @@
 {
-    "version": "1.10.0",
+    "version": "1.10.1",
     "released_at": "2026-12-23",
     "branch": "main",
-    "last_commit": "c986268",
+    "last_commit": "d2f0733",
     "releases": [
+        {
+            "version": "1.10.1",
+            "date": "2026-12-23",
+            "type": "patch",
+            "title": "Fix: ci github",
+            "pr_refs": [
+                "PR #36"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "changelog-ci-php84",
+                    "description": "PR #36 (fix/changelog-ci-php84): fix: ci github"
+                }
+            ]
+        },
         {
             "version": "1.10.0",
             "date": "2026-12-23",

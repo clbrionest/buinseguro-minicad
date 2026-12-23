@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.10.1] - 2026-12-23 — `PR #36`
+**Fix: ci github**
+
+### 🐛 Correcciones (Bug Fixes)
+- **[changelog-ci-php84]** PR #36 (fix/changelog-ci-php84): fix: ci github
+
 ## [v1.10.0] - 2026-12-23 — `PR #35`
 **Actualización Automática desde rama principal**
 
