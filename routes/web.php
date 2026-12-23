@@ -183,6 +183,35 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/reportes', ReportsOverview::class)
             ->name('reports.index');
 
+        Route::get('/reportes/ejecutivo', function (Request $request) {
+            $startDate = (string) $request->query('start_date', now()->subDays(29)->format('Y-m-d'));
+            $endDate = (string) $request->query('end_date', now()->format('Y-m-d'));
+
+            $stats = ReportsOverview::compileStatistics([
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'sector_id' => $request->query('sector_id'),
+                'procedure_type_id' => $request->query('procedure_type_id'),
+                'device_id' => $request->query('device_id'),
+                'status' => $request->query('status'),
+                'user_id' => $request->query('user_id'),
+            ]);
+
+            AuditLog::record(
+                'procedure.export',
+                'Reportes',
+                "Emisión de Resumen Ejecutivo PDF ({$startDate} a {$endDate}).",
+                null,
+                ['format' => 'executive_pdf', 'start_date' => $startDate, 'end_date' => $endDate]
+            );
+
+            return view('reports.executive-print', [
+                'stats' => $stats,
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+            ]);
+        })->name('reports.executive');
+
         Route::get('/turnos', ManagePatrols::class)
             ->name('patrols.manage');
 
