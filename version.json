@@ -1,9 +1,30 @@
 {
-    "version": "1.9.4",
-    "released_at": "2026-12-19",
+    "version": "1.10.0",
+    "released_at": "2026-12-23",
     "branch": "main",
-    "last_commit": "335506b",
+    "last_commit": "c986268",
     "releases": [
+        {
+            "version": "1.10.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #35"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "estadisticas-v2",
+                    "description": "PR #35 (feat/estadisticas-v2): estadisticas mejoradas - fix de update del panel de estadisticas"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Estadisticas mejoradas - fix de update del panel de estadisticas"
+                }
+            ]
+        },
         {
             "version": "1.9.4",
             "date": "2026-12-19",

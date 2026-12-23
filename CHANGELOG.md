@@ -3,6 +3,15 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.10.0] - 2026-12-23 — `PR #35`
+**Actualización Automática desde rama principal**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[estadisticas-v2]** PR #35 (feat/estadisticas-v2): estadisticas mejoradas - fix de update del panel de estadisticas
+
+### 🐛 Correcciones (Bug Fixes)
+- **[sistema]** Estadisticas mejoradas - fix de update del panel de estadisticas
+
 ## [v1.9.4] - 2026-12-19 — `PR #34`
 **Actualización Automática desde rama principal**
 
