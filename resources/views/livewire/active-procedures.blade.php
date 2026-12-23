@@ -123,39 +123,50 @@
         </div>
     </div>
 
-    {{-- TARJETAS KPI INTERACTIVAS (CON NÚMEROS TABULARES Y SEMÁNTICA SEPARADA) --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    {{-- TARJETAS KPI INTERACTIVAS --}}
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <x-cad.kpi-card
-            label="Sin Despachar (Sala)"
+            label="Pendientes"
             :value="$pendientes"
             :tone="$pendientes > 0 ? 'critical' : 'neutral'"
             icon="fa-solid fa-clock"
             :interactive="true"
             :active="$filterStatus === 'Pendiente'"
-            :period="$filterStatus === 'Pendiente' ? '✓ Filtro activo (clic para quitar)' : 'Clic para filtrar cola pendiente'"
+            :period="$filterStatus === 'Pendiente' ? 'Filtro activo' : 'Sin despacho'"
             wire:click="toggleStatusFilter('Pendiente')"
         />
 
         <x-cad.kpi-card
-            label="Móvil en Ruta"
+            label="En Ruta"
             :value="$enCamino"
             tone="cobalt"
             icon="fa-solid fa-route"
             :interactive="true"
             :active="$filterStatus === 'En Camino'"
-            :period="$filterStatus === 'En Camino' ? '✓ Filtro activo (clic para quitar)' : 'Unidades despachadas en traslado'"
+            :period="$filterStatus === 'En Camino' ? 'Filtro activo' : 'Móvil en traslado'"
             wire:click="toggleStatusFilter('En Camino')"
         />
 
         <x-cad.kpi-card
-            label="Móvil en el Lugar"
+            label="En el Lugar"
             :value="$enElLugar"
             tone="progress"
             icon="fa-solid fa-location-crosshairs"
             :interactive="true"
             :active="$filterStatus === 'En el Lugar'"
-            :period="$filterStatus === 'En el Lugar' ? '✓ Filtro activo (clic para quitar)' : 'Procedimientos en curso en terreno'"
+            :period="$filterStatus === 'En el Lugar' ? 'Filtro activo' : 'En terreno'"
             wire:click="toggleStatusFilter('En el Lugar')"
+        />
+
+        <x-cad.kpi-card
+            label="Derivados"
+            :value="$derivados"
+            tone="warning"
+            icon="fa-solid fa-share-from-square"
+            :interactive="true"
+            :active="$filterStatus === 'Derivado'"
+            :period="$filterStatus === 'Derivado' ? 'Filtro activo' : 'En seguimiento'"
+            wire:click="toggleStatusFilter('Derivado')"
         />
 
         @php
@@ -164,12 +175,12 @@
                 : ($avgArrivalMinutes <= 12 ? 'completed' : ($avgArrivalMinutes <= 20 ? 'warning' : 'critical'));
         @endphp
         <x-cad.kpi-card
-            label="SLA Arribo Promedio (Hoy)"
+            label="SLA Arribo Hoy"
             :value="!is_null($avgArrivalMinutes) ? $avgArrivalMinutes : 'S/D'"
             :unit="!is_null($avgArrivalMinutes) ? 'min' : null"
             :tone="$slaTone"
             icon="fa-solid fa-gauge-high"
-            :period="'Despacho prom. hoy: ' . (!is_null($avgDispatchMinutes) ? $avgDispatchMinutes . ' min' : 'S/D')"
+            :period="'Despacho: ' . (!is_null($avgDispatchMinutes) ? $avgDispatchMinutes . ' min' : 'S/D')"
         />
     </div>
 
@@ -275,7 +286,7 @@
                     <input id="cad-queue-search"
                            type="text"
                            wire:model.live.debounce.300ms="search"
-                           placeholder="Buscar #Folio, calle, PPU, vecino..."
+                           placeholder="Buscar #Folio, calle, tipo, móvil, PPU..."
                            class="w-full bg-black/25 text-brand-white placeholder-white/60 border border-white/20 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:ring-2 focus:ring-brand-lime focus:border-brand-lime">
                 </div>
 
@@ -317,10 +328,22 @@
                 </thead>
                 <tbody class="text-ui-fg text-sm divide-y divide-ui-border">
                     @forelse ($procedures as $procedure)
+                        @php
+                            $lastActivity = $procedure->logs_max_created_at
+                                ? \Carbon\Carbon::parse($procedure->logs_max_created_at)
+                                : $procedure->created_at;
+                            $idleMinutes = (int) round($lastActivity->diffInMinutes(now()));
+                            $isStale = $idleMinutes >= 30;
+                        @endphp
                         <tr class="hover:bg-ui-subtle/70 transition">
                             <td class="py-3.5 px-4 text-left whitespace-nowrap">
                                 <span class="font-extrabold font-mono cad-tabular text-brand-cobalt dark:text-brand-cobalt-light text-sm">#{{ $procedure->id }}</span>
                                 <div class="text-xs font-mono cad-tabular font-semibold text-ui-muted">{{ $procedure->created_at->format('H:i') }} hrs</div>
+                                @if($isStale)
+                                    <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                                        ⏱ {{ $idleMinutes }}m sin novedad
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4 text-left">
                                 <div class="font-bold text-ui-fg">{{ $procedure->sector->name ?? 'N/A' }}</div>

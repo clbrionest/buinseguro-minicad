@@ -16,8 +16,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', 'Figtree', ...defaultTheme.fontFamily.sans],
-                mono: ['JetBrains Mono', ...defaultTheme.fontFamily.mono],
+                sans: ['Encode Sans', ...defaultTheme.fontFamily.sans],
+                mono: ['Ubuntu Mono', ...defaultTheme.fontFamily.mono],
             },
             colors: {
                 brand: {

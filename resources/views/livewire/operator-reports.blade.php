@@ -17,6 +17,20 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            <button type="button"
+                    wire:click="applyCurrentShiftFilter"
+                    class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs px-3 py-2.5 rounded-lg transition">
+                <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                <span>{{ $activeShift ? 'Mi turno actual' : 'Solo hoy' }}</span>
+            </button>
+
+            <button type="button"
+                    wire:click="exportMyCasesToExcel"
+                    class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-lg shadow-xs transition">
+                <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+                <span>Excel</span>
+            </button>
+
             @if($this->selectedBatchPdfUrl)
                 <a href="{{ $this->selectedBatchPdfUrl }}"
                    target="_blank"
@@ -184,6 +198,17 @@
         </div>
     @else
         {{-- TAB 2: MIS LLAMADOS --}}
+        @if($myCallsByClassification->count() > 0)
+            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold uppercase text-slate-500 text-[10px]">Tipificaciones:</span>
+                @foreach($myCallsByClassification as $cRow)
+                    <span class="px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-bold">
+                        {{ $cRow->classification }}: {{ $cRow->total }}
+                    </span>
+                @endforeach
+            </div>
+        @endif
+
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="min-w-full leading-normal text-xs">

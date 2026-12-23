@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\AuditLog;
 use App\Models\Device;
 use App\Models\OperationalEvent;
 use App\Models\OperatorShift;
@@ -58,9 +59,25 @@ class ActiveProcedures extends Component
             return;
         }
 
-        Device::where('id', $deviceId)->update([
+        $device = Device::find($deviceId);
+        if (! $device) {
+            return;
+        }
+
+        $oldStatus = $device->operational_status;
+        $device->update([
             'operational_status' => $normalizedInput,
         ]);
+
+        if ($oldStatus !== $normalizedInput) {
+            AuditLog::record(
+                'device.status_changed',
+                'Flota',
+                "Estado de móvil {$device->name} actualizado de \"{$oldStatus}\" a \"{$normalizedInput}\".",
+                $device,
+                ['old_status' => $oldStatus, 'new_status' => $normalizedInput]
+            );
+        }
     }
 
     // Esta función se ejecuta cada vez que el componente se carga o actualiza
@@ -73,6 +90,7 @@ class ActiveProcedures extends Component
 
         // 1. Iniciamos la consulta base (Excluimos Cerrados, Cancelados y Vinculados)
         $baseQuery = Procedure::with(['sector', 'procedureType', 'initialProcedureType', 'device', 'origin'])
+            ->withMax('logs', 'created_at')
             ->whereNotIn('status', ['Cerrado', 'Cancelado', 'Vinculado'])
             ->orderBy('created_at', 'desc');
 
@@ -87,12 +105,13 @@ class ActiveProcedures extends Component
         }
 
         // 3. Obtenemos todos los activos para calcular KPIs globales sin distorsión por filtro de búsqueda
-        $allActive = (clone $baseQuery)->get();
+        $allActive = (clone $baseQuery)->get(['id', 'status']);
         $pendientes = $allActive->where('status', 'Pendiente')->count();
         $enCamino = $allActive->where('status', 'En Camino')->count();
         $enElLugar = $allActive->where('status', 'En el Lugar')->count();
+        $derivados = $allActive->where('status', 'Derivado')->count();
 
-        // 4. Aplicamos filtros rápidos de consola (estado, sector, búsqueda libre por Folio, calle o metadatos/PPU)
+        // 4. Aplicamos filtros rápidos de consola (estado, sector, búsqueda libre por Folio, calle, tipo, móvil o PPU)
         if ($this->filterStatus) {
             $baseQuery->where('status', $this->filterStatus);
         }
@@ -108,13 +127,15 @@ class ActiveProcedures extends Component
                     ->orWhere('exact_address', 'like', "%{$term}%")
                     ->orWhere('caller_name', 'like', "%{$term}%")
                     ->orWhere('caller_phone', 'like', "%{$term}%")
-                    ->orWhere('metadata', 'like', "%{$term}%");
+                    ->orWhere('metadata', 'like', "%{$term}%")
+                    ->orWhereHas('procedureType', fn ($pt) => $pt->where('name', 'like', "%{$term}%"))
+                    ->orWhereHas('device', fn ($d) => $d->where('name', 'like', "%{$term}%"));
             });
         }
 
         $procedures = $baseQuery->get();
 
-        // 5. Cálculo de SLA Promedio del Día (Despacho y Arribo en minutos)
+        // 5. Cálculo de SLA Promedio del Día (selección acotada para mejor rendimiento)
         $todayCases = Procedure::whereDate('created_at', today())
             ->when($isInspectorOnly, function ($q) use ($assignedDeviceIds) {
                 $q->whereIn('device_id', ! empty($assignedDeviceIds) ? $assignedDeviceIds : [-1]);
@@ -122,7 +143,7 @@ class ActiveProcedures extends Component
             ->when(! $isInspectorOnly && ! $user->hasAnyRole(['Administrador', 'Supervisor']), function ($q) use ($user) {
                 $q->whereIn('sector_id', $user->sectors->pluck('id'));
             })
-            ->get();
+            ->get(['id', 'status', 'created_at', 'dispatched_at', 'arrived_at', 'mobile_arrived_at']);
 
         $dispatchedToday = $todayCases->filter(fn ($p) => ! is_null($p->dispatch_minutes));
         $arrivedToday = $todayCases->filter(fn ($p) => ! is_null($p->arrived_at) && ! is_null($p->arrival_minutes));
@@ -169,6 +190,7 @@ class ActiveProcedures extends Component
             'pendientes' => $pendientes,
             'enCamino' => $enCamino,
             'enElLugar' => $enElLugar,
+            'derivados' => $derivados,
             'avgDispatchMinutes' => $avgDispatchMinutes,
             'avgArrivalMinutes' => $avgArrivalMinutes,
             'activeEvent' => $activeEvent,

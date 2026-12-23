@@ -23,33 +23,62 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            {{-- Filtro de Estado de Caso --}}
-            <div class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1 text-xs font-bold">
-                <button type="button"
-                        wire:click="$set('filterStatus', '')"
-                        class="px-3 py-1.5 rounded-md transition {{ $filterStatus === '' ? 'bg-white text-gray-900 shadow-xs font-black' : 'text-gray-600 hover:text-gray-900' }}">
-                    Todos
-                </button>
-                <button type="button"
-                        wire:click="$set('filterStatus', 'unlinked')"
-                        class="px-3 py-1.5 rounded-md transition {{ $filterStatus === 'unlinked' ? 'bg-amber-500 text-white shadow-xs font-black' : 'text-gray-600 hover:text-gray-900' }}">
-                    Sin Caso
-                </button>
-                <button type="button"
-                        wire:click="$set('filterStatus', 'linked')"
-                        class="px-3 py-1.5 rounded-md transition {{ $filterStatus === 'linked' ? 'bg-indigo-600 text-white shadow-xs font-black' : 'text-gray-600 hover:text-gray-900' }}">
-                    Vinculados
-                </button>
+        <div class="flex flex-col gap-2 w-full md:w-auto items-stretch md:items-end">
+            <div class="flex flex-wrap items-center gap-2">
+                {{-- Filtro de Estado --}}
+                <div class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1 text-xs font-bold">
+                    <button type="button"
+                            wire:click="$set('filterStatus', '')"
+                            class="px-3 py-1.5 rounded-md transition {{ $filterStatus === '' ? 'bg-white text-gray-900 shadow-xs font-black' : 'text-gray-600 hover:text-gray-900' }}">
+                        Todos
+                    </button>
+                    <button type="button"
+                            wire:click="$set('filterStatus', 'unattended')"
+                            class="px-3 py-1.5 rounded-md transition {{ $filterStatus === 'unattended' ? 'bg-red-600 text-white shadow-xs font-black' : 'text-gray-600 hover:text-gray-900' }}">
+                        Sin Atender
+                    </button>
+                    <button type="button"
+                            wire:click="$set('filterStatus', 'unlinked')"
+                            class="px-3 py-1.5 rounded-md transition {{ $filterStatus === 'unlinked' ? 'bg-amber-500 text-white shadow-xs font-black' : 'text-gray-600 hover:text-gray-900' }}">
+                        Sin Caso
+                    </button>
+                    <button type="button"
+                            wire:click="$set('filterStatus', 'linked')"
+                            class="px-3 py-1.5 rounded-md transition {{ $filterStatus === 'linked' ? 'bg-indigo-600 text-white shadow-xs font-black' : 'text-gray-600 hover:text-gray-900' }}">
+                        Vinculados
+                    </button>
+                </div>
+
+                {{-- Buscador --}}
+                <div class="relative flex-1 sm:w-56">
+                    <input wire:model.live.debounce.300ms="search"
+                           type="text"
+                           placeholder="Buscar número o nota..."
+                           class="w-full text-xs rounded-lg border-gray-300 pl-8 pr-3 py-2 shadow-xs focus:ring-blue-500 focus:border-blue-500">
+                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-xs"></i>
+                </div>
             </div>
 
-            {{-- Buscador --}}
-            <div class="relative flex-1 md:w-64">
-                <input wire:model.live.debounce.300ms="search"
-                       type="text"
-                       placeholder="Buscar número telefónico..."
-                       class="w-full text-xs rounded-lg border-gray-300 pl-8 pr-3 py-2 shadow-xs focus:ring-blue-500 focus:border-blue-500">
-                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-xs"></i>
+            {{-- Filtros por Fecha y Tipificación --}}
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input type="date" wire:model.live="startDate" aria-label="Fecha desde" class="text-xs rounded-lg border-gray-300 py-1.5 px-2.5 shadow-xs">
+                <span class="text-gray-400">—</span>
+                <input type="date" wire:model.live="endDate" aria-label="Fecha hasta" class="text-xs rounded-lg border-gray-300 py-1.5 px-2.5 shadow-xs">
+
+                <select wire:model.live="filterClassification" aria-label="Filtrar por tipificación" class="text-xs rounded-lg border-gray-300 py-1.5 pr-7 font-semibold shadow-xs">
+                    <option value="">Todas las tipificaciones</option>
+                    @foreach($callClassifications as $cOpt)
+                        <option value="{{ $cOpt }}">{{ $cOpt }}</option>
+                    @endforeach
+                </select>
+
+                @if($search || $filterStatus || $startDate || $endDate || $filterClassification)
+                    <button type="button"
+                            wire:click="clearFilters"
+                            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold transition">
+                        Limpiar
+                    </button>
+                @endif
             </div>
         </div>
     </div>
