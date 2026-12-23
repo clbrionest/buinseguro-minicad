@@ -76,6 +76,10 @@ class SemVerAndChangelogTest extends TestCase
             'feat(api)!: cambio incompatible de esquema'
         );
         $this->assertEquals('major', $service->determineBumpType([$featEntry, $breakingEntry]));
+
+        // Merges de sincronización de ramas y commits de release se ignoran
+        $this->assertNull($service->parseCommitEntry('111aaaa', '2026-12-23', "Merge branch 'main' into feat/estadisticas-v2"));
+        $this->assertNull($service->parseCommitEntry('222bbbb', '2026-12-23', 'chore(release): bump SemVer to v1.10.0 [skip ci]'));
     }
 
     public function test_login_page_displays_only_semver_version_without_changelog_details(): void

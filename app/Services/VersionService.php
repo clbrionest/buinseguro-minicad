@@ -165,7 +165,11 @@ class VersionService
         $subject = trim($subject);
         $body = trim($body);
 
-        if ($subject === '' || str_starts_with(strtolower($subject), 'chore(release):')) {
+        if (
+            $subject === ''
+            || str_starts_with(strtolower($subject), 'chore(release):')
+            || preg_match('/^Merge branch /i', $subject)
+        ) {
             return null;
         }
 
@@ -380,6 +384,7 @@ class VersionService
             $logResult = Process::path(base_path())->run([
                 'git',
                 'log',
+                '--first-parent',
                 "{$lastCommit}..HEAD",
                 '--pretty=format:%h|%ad|%s|%b<<END>>',
                 '--date=short',
@@ -438,11 +443,15 @@ class VersionService
                 'description' => $c['description'],
             ], $parsedChanges);
 
+            $releaseTitle = count($cleanChanges) === 1
+                ? preg_replace('/^PR #\d+\s*\([^)]+\):\s*/u', '', $cleanChanges[0]['description'])
+                : 'Actualización desde rama principal';
+
             $dynamicRelease = [
                 'version' => $newVersion,
                 'date' => $latestDate,
                 'type' => $bumpType,
-                'title' => 'Actualización Automática desde rama principal',
+                'title' => ucfirst(trim((string) $releaseTitle)),
                 'pr_refs' => array_values(array_unique($prRefs)),
                 'changes' => $cleanChanges,
             ];
