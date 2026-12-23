@@ -91,9 +91,7 @@
                     <i class="fa-solid fa-satellite-dish" aria-hidden="true"></i>
                 </span>
                 <span>Central de Comunicaciones y Despacho CAD</span>
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-[#16835D]/15 text-[#11684A] dark:bg-[#16835D]/25 dark:text-[#6EE7B7] border border-[#16835D]/30 px-2.5 py-0.5 rounded-md font-mono cad-tabular">
-                    <span class="w-2 h-2 rounded-full bg-[#16835D]"></span> EN LÍNEA · 10s
-                </span>
+                <x-cad.connection-indicator />
             </h1>
             <p class="text-xs text-ui-muted mt-1">Monitoreo operativo de procedimientos activos, disponibilidad de flota, tiempos SLA y antecedentes en terreno.</p>
         </div>
