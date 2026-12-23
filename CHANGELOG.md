@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.14.0] - 2026-12-23 — `PR #40`
+**Modulo de analisis geoespacial v1**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[analisis-geoespacial]** PR #40 (feat/analisis-geoespacial): modulo de analisis geoespacial v1
+
 ## [v1.13.0] - 2026-12-23 — `PR #39`
 **Fix: morphDOM en modal de la vista de inspector**
 

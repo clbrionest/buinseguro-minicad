@@ -1,9 +1,25 @@
 {
-    "version": "1.13.0",
+    "version": "1.14.0",
     "released_at": "2026-12-23",
     "branch": "main",
-    "last_commit": "71d55be",
+    "last_commit": "a3aaa50",
     "releases": [
+        {
+            "version": "1.14.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Modulo de analisis geoespacial v1",
+            "pr_refs": [
+                "PR #40"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "analisis-geoespacial",
+                    "description": "PR #40 (feat/analisis-geoespacial): modulo de analisis geoespacial v1"
+                }
+            ]
+        },
         {
             "version": "1.13.0",
             "date": "2026-12-23",
