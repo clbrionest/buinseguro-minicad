@@ -1,9 +1,25 @@
 {
-    "version": "1.11.0",
+    "version": "1.12.0",
     "released_at": "2026-12-23",
     "branch": "main",
-    "last_commit": "abf88b8",
+    "last_commit": "3722bc9",
     "releases": [
+        {
+            "version": "1.12.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Feat: informe inspector terreno + gestion de imagenes",
+            "pr_refs": [
+                "PR #38"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "informe-terreno-inspector",
+                    "description": "PR #38 (feat/informe-terreno-inspector): feat: informe inspector terreno + gestion de imagenes"
+                }
+            ]
+        },
         {
             "version": "1.11.0",
             "date": "2026-12-23",

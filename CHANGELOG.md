@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.12.0] - 2026-12-23 — `PR #38`
+**Feat: informe inspector terreno + gestion de imagenes**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[informe-terreno-inspector]** PR #38 (feat/informe-terreno-inspector): feat: informe inspector terreno + gestion de imagenes
+
 ## [v1.11.0] - 2026-12-23 — `PR #37`
 **Fix: fase 2 de mejoras + ajuste de fonts**
 
