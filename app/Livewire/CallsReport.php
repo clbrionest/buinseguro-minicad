@@ -21,6 +21,12 @@ class CallsReport extends Component
     #[Url(as: 'estado')]
     public $filterStatus = '';
 
+    public string $startDate = '';
+
+    public string $endDate = '';
+
+    public string $filterClassification = '';
+
     // Variables para el Modal de Tipificación
     public $isClassifyModalOpen = false;
 
@@ -62,6 +68,27 @@ class CallsReport extends Component
 
     public function updatingFilterStatus(): void
     {
+        $this->resetPage();
+    }
+
+    public function updatingStartDate(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingEndDate(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingFilterClassification(): void
+    {
+        $this->resetPage();
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'filterStatus', 'startDate', 'endDate', 'filterClassification']);
         $this->resetPage();
     }
 
@@ -302,15 +329,24 @@ class CallsReport extends Component
     public function render()
     {
         $callsQuery = Call::with('procedure')
-            ->where(function ($query) {
-                $query->where('caller_id', 'like', '%'.$this->search.'%')
-                    ->orWhere('extension', 'like', '%'.$this->search.'%');
-            });
+            ->when(trim((string) $this->search) !== '', function ($query) {
+                $term = trim((string) $this->search);
+                $query->where(function ($sub) use ($term) {
+                    $sub->where('caller_id', 'like', "%{$term}%")
+                        ->orWhere('extension', 'like', "%{$term}%")
+                        ->orWhere('notes', 'like', "%{$term}%");
+                });
+            })
+            ->when($this->startDate !== '', fn ($q) => $q->whereDate('created_at', '>=', $this->startDate))
+            ->when($this->endDate !== '', fn ($q) => $q->whereDate('created_at', '<=', $this->endDate))
+            ->when($this->filterClassification !== '', fn ($q) => $q->where('classification', $this->filterClassification));
 
         if ($this->filterStatus === 'linked') {
             $callsQuery->whereNotNull('procedure_id');
         } elseif ($this->filterStatus === 'unlinked') {
             $callsQuery->whereNull('procedure_id');
+        } elseif ($this->filterStatus === 'unattended') {
+            $callsQuery->whereNull('procedure_id')->whereNull('classification');
         }
 
         $calls = $callsQuery->orderBy('created_at', 'desc')->paginate(15);

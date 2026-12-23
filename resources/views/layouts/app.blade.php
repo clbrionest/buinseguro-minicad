@@ -43,9 +43,9 @@
             })();
         </script>
 
-        <!-- Fonts & Icons (Inter + JetBrains Mono + FontAwesome) -->
+        <!-- Fonts & Icons (Encode Sans + Ubuntu Mono + FontAwesome) -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800|jetbrains-mono:400,500,600,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=encode-sans:400,500,600,700,800|ubuntu-mono:400,700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
         <!-- Scripts -->

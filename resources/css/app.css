@@ -58,7 +58,6 @@
     body {
         background-color: var(--ui-app);
         color: var(--ui-fg);
-        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
 
     /* Accessible Focus Ring */

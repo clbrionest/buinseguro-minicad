@@ -2,12 +2,16 @@
 
 namespace App\Livewire;
 
+use App\Exports\ProceduresExport;
+use App\Models\AuditLog;
 use App\Models\Call;
+use App\Models\OperatorShift;
 use App\Models\Procedure;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 class OperatorReports extends Component
 {
@@ -75,6 +79,48 @@ class OperatorReports extends Component
     public function clearSelection(): void
     {
         $this->selectedProcedureIds = [];
+    }
+
+    public function applyCurrentShiftFilter(): void
+    {
+        $activeShift = OperatorShift::where('is_active', true)->latest('started_at')->first();
+
+        if ($activeShift && $activeShift->started_at) {
+            $this->startDate = $activeShift->started_at->format('Y-m-d');
+            $this->endDate = Carbon::now()->format('Y-m-d');
+        } else {
+            $this->startDate = Carbon::now()->format('Y-m-d');
+            $this->endDate = Carbon::now()->format('Y-m-d');
+        }
+
+        $this->selectedProcedureIds = [];
+        $this->resetPage('proceduresPage');
+        $this->resetPage('callsPage');
+    }
+
+    public function exportMyCasesToExcel()
+    {
+        abort_unless(auth()->user()?->hasAnyRole(['Administrador', 'Supervisor', 'Operador']), 403);
+
+        $fileName = 'Mis_Gestiones_'.now()->format('Y-m-d_H-i').'.xlsx';
+
+        AuditLog::record(
+            'procedure.export',
+            'Reportes',
+            "Exportación Excel de gestiones propias ({$this->startDate} a {$this->endDate}).",
+            null,
+            ['format' => 'operator_xlsx', 'start_date' => $this->startDate, 'end_date' => $this->endDate]
+        );
+
+        return Excel::download(new ProceduresExport(
+            $this->startDate,
+            $this->endDate,
+            null,
+            null,
+            null,
+            $this->statusFilter ?: null,
+            Auth::id()
+        ), $fileName);
     }
 
     public function getSelectedBatchPdfUrlProperty(): ?string
@@ -160,9 +206,18 @@ class OperatorReports extends Component
         $callsBase = $this->baseCallsQuery();
         $totalMyCalls = (clone $callsBase)->count();
         $linkedMyCalls = (clone $callsBase)->whereNotNull('procedure_id')->count();
+        $myCallsByClassification = (clone $callsBase)
+            ->whereNotNull('classification')
+            ->selectRaw('classification, count(*) as total')
+            ->groupBy('classification')
+            ->orderByDesc('total')
+            ->limit(6)
+            ->get();
         $calls = (clone $callsBase)
             ->orderBy('created_at', 'desc')
             ->paginate(15, ['*'], 'callsPage');
+
+        $activeShift = OperatorShift::where('is_active', true)->latest('started_at')->first();
 
         return view('livewire.operator-reports', [
             'procedures' => $procedures,
@@ -171,6 +226,8 @@ class OperatorReports extends Component
             'closedMyProcedures' => $closedMyProcedures,
             'totalMyCalls' => $totalMyCalls,
             'linkedMyCalls' => $linkedMyCalls,
+            'myCallsByClassification' => $myCallsByClassification,
+            'activeShift' => $activeShift,
         ])->layout('layouts.app');
     }
 }

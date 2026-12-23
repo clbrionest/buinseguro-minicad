@@ -530,7 +530,7 @@
                 <rect x="2" y="2" width="78" height="26" rx="13" fill="#0F172A" stroke="${statusColor}" stroke-width="2" filter="url(#vshadow)"/>
                 <circle cx="15" cy="15" r="7.5" fill="${statusColor}"/>
                 <path fill="#FFFFFF" d="M15 11c-.5 0-.9.3-1 .8l-.7 2.1c-.5.2-.8.6-.8 1.1v2.5c0 .3.2.5.5.5h.5c.3 0 .5-.2.5-.5V17h3v.5c0 .3.2.5.5.5h.5c.3 0 .5-.2.5-.5v-2.5c0-.5-.3-.9-.8-1.1l-.7-2.1c-.1-.5-.5-.8-1-.8zm-1.8 3.5l.5-1.5h2.6l.5 1.5h-3.6z" transform="scale(0.8) translate(3.8, 3.8)"/>
-                <text x="47" y="19" fill="#F8FAFC" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="0.5">${safeName}</text>
+                <text x="47" y="19" fill="#F8FAFC" font-family="Encode Sans, system-ui, sans-serif" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="0.5">${safeName}</text>
                 <polygon points="36,28 46,28 41,33" fill="${statusColor}"/>
             </svg>`;
 
