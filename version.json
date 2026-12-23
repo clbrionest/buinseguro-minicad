@@ -1,9 +1,25 @@
 {
-    "version": "1.10.1",
+    "version": "1.11.0",
     "released_at": "2026-12-23",
     "branch": "main",
-    "last_commit": "d2f0733",
+    "last_commit": "abf88b8",
     "releases": [
+        {
+            "version": "1.11.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Fix: fase 2 de mejoras + ajuste de fonts",
+            "pr_refs": [
+                "PR #37"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "consola-operador-v2",
+                    "description": "PR #37 (feat/consola-operador-v2): fix: fase 2 de mejoras + ajuste de fonts"
+                }
+            ]
+        },
         {
             "version": "1.10.1",
             "date": "2026-12-23",
