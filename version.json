@@ -1,9 +1,25 @@
 {
-    "version": "1.15.0",
+    "version": "1.16.0",
     "released_at": "2026-12-23",
     "branch": "main",
-    "last_commit": "dda99a5",
+    "last_commit": "99ecddb",
     "releases": [
+        {
+            "version": "1.16.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Feat(cad): indicador real de conexion WebSocket configurable por entorno",
+            "pr_refs": [
+                "PR #43"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "indicador-conexion-cad",
+                    "description": "PR #43 (feat/indicador-conexion-cad): feat(cad): indicador real de conexion WebSocket configurable por entorno"
+                }
+            ]
+        },
         {
             "version": "1.15.0",
             "date": "2026-12-23",

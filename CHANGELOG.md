@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.16.0] - 2026-12-23 — `PR #43`
+**Feat(cad): indicador real de conexion WebSocket configurable por entorno**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[indicador-conexion-cad]** PR #43 (feat/indicador-conexion-cad): feat(cad): indicador real de conexion WebSocket configurable por entorno
+
 ## [v1.15.0] - 2026-12-23 — `PR #41`
 **Fix/ corrige error en dirección de paquete DeckGL**
 
