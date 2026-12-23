@@ -83,7 +83,7 @@ new class extends Component
                             : 'text-brand-white/85 hover:bg-white/10 hover:text-brand-white font-semibold px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 transition whitespace-nowrap';
 
                         $opsActive = request()->routeIs('field.inspector') || request()->routeIs('events.manage') || request()->routeIs('patrols.manage') || request()->routeIs('patrols.preventive*');
-                        $reportsActive = request()->routeIs('reports.calls') || request()->routeIs('reports.operator') || request()->routeIs('reports.index') || request()->routeIs('audit.logs');
+                        $reportsActive = request()->routeIs('reports.calls') || request()->routeIs('reports.operator') || request()->routeIs('reports.index') || request()->routeIs('reports.geospatial') || request()->routeIs('audit.logs');
                         $adminActive = request()->routeIs('catalogs.manage') || request()->routeIs('landmarks.manage') || request()->routeIs('users.manage');
                     @endphp
 
@@ -219,8 +219,16 @@ new class extends Component
                                class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold {{ request()->routeIs('reports.index') ? 'bg-brand-cobalt/10 text-brand-cobalt dark:bg-brand-cobalt-mid/20 dark:text-brand-cobalt-light' : 'text-ui-fg hover:bg-ui-subtle' }}">
                                 <i class="fa-solid fa-chart-column w-4 text-center text-state-completed" aria-hidden="true"></i>
                                 <div>
-                                    <div class="font-bold">Estadísticas y Heatmap</div>
+                                    <div class="font-bold">Estadísticas y Reportes</div>
                                     <div class="text-[10px] text-ui-muted">Métricas SLA y exportación</div>
+                                </div>
+                            </a>
+                            <a href="{{ route('reports.geospatial') }}"
+                               class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold {{ request()->routeIs('reports.geospatial') ? 'bg-brand-cobalt/10 text-brand-cobalt dark:bg-brand-cobalt-mid/20 dark:text-brand-cobalt-light' : 'text-ui-fg hover:bg-ui-subtle' }}">
+                                <i class="fa-solid fa-earth-americas w-4 text-center text-priority-critical" aria-hidden="true"></i>
+                                <div>
+                                    <div class="font-bold">Análisis Territorial</div>
+                                    <div class="text-[10px] text-ui-muted">Mapa de calor, focos y línea de tiempo</div>
                                 </div>
                             </a>
                             <a href="{{ route('audit.logs') }}"
@@ -469,6 +477,9 @@ new class extends Component
             </a>
             <a href="{{ route('reports.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold {{ request()->routeIs('reports.index') ? 'bg-brand-lime text-brand-black' : 'text-brand-white hover:bg-white/10' }}">
                 <i class="fa-solid fa-chart-column w-4 text-center" aria-hidden="true"></i> Estadísticas
+            </a>
+            <a href="{{ route('reports.geospatial') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold {{ request()->routeIs('reports.geospatial') ? 'bg-brand-lime text-brand-black' : 'text-brand-white hover:bg-white/10' }}">
+                <i class="fa-solid fa-earth-americas w-4 text-center" aria-hidden="true"></i> Análisis Territorial
             </a>
             @endhasanyrole
             @role('Administrador')

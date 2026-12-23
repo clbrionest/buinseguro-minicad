@@ -5,6 +5,7 @@ use App\Http\Controllers\CallAudioController;
 use App\Livewire\AuditLogsViewer;
 use App\Livewire\CallsReport;
 use App\Livewire\FieldInspectorPanel;
+use App\Livewire\GeospatialAnalysis;
 use App\Livewire\LiveOperationalMap;
 use App\Livewire\ManageCatalogs;
 use App\Livewire\ManageLandmarks;
@@ -182,6 +183,9 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:Administrador|Supervisor'])->group(function () {
         Route::get('/reportes', ReportsOverview::class)
             ->name('reports.index');
+
+        Route::get('/analisis-territorial', GeospatialAnalysis::class)
+            ->name('reports.geospatial');
 
         Route::get('/reportes/ejecutivo', function (Request $request) {
             $startDate = (string) $request->query('start_date', now()->subDays(29)->format('Y-m-d'));
