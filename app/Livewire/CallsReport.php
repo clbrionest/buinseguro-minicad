@@ -361,12 +361,32 @@ class CallsReport extends Component
             'Otro',
         ]);
 
+        // Mapa de estilo (color e ícono) por nombre de tipificación (incluye soft-deleted para historial)
+        $classificationStyles = SystemCatalogItem::withTrashed()
+            ->where('catalog_group', 'call_classifications')
+            ->get()
+            ->mapWithKeys(fn (SystemCatalogItem $item) => [
+                $item->name => [
+                    'badge' => $item->badge_classes,
+                    'icon' => $item->icon ?: 'fa-tag',
+                    'color' => $item->color ?: 'blue',
+                ],
+            ])
+            ->toArray();
+
         // Asegurar que "Llamada sin Audio" esté disponible incluso si el catálogo base aún no la tenía
         $hasSinAudio = collect($callClassifications)->contains(
             fn (string $label) => str_contains(mb_strtolower($label), 'sin audio')
         );
         if (! $hasSinAudio) {
             $callClassifications[] = 'Llamada sin Audio';
+        }
+        if (! isset($classificationStyles['Llamada sin Audio'])) {
+            $classificationStyles['Llamada sin Audio'] = [
+                'badge' => 'bg-slate-100 text-slate-800 border-slate-300',
+                'icon' => 'fa-volume-xmark',
+                'color' => 'gray',
+            ];
         }
 
         $callNoteTemplates = SystemCatalogItem::callNoteTemplates();
@@ -423,6 +443,7 @@ class CallsReport extends Component
         return view('livewire.calls-report', [
             'calls' => $calls,
             'callClassifications' => $callClassifications,
+            'classificationStyles' => $classificationStyles,
             'callNoteTemplates' => $callNoteTemplates,
             'availableProcedures' => $availableProcedures,
         ])->layout('layouts.app');
