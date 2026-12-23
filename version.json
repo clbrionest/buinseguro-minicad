@@ -1,9 +1,25 @@
 {
-    "version": "1.16.0",
+    "version": "1.16.1",
     "released_at": "2026-12-23",
     "branch": "main",
-    "last_commit": "99ecddb",
+    "last_commit": "ba389a7",
     "releases": [
+        {
+            "version": "1.16.1",
+            "date": "2026-12-23",
+            "type": "patch",
+            "title": "Fix(llamadas): aplicar color e icono configurados a las tipificaciones",
+            "pr_refs": [
+                "PR #44"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "color-iconos-tipificacion-llamadas",
+                    "description": "PR #44 (fix/color-iconos-tipificacion-llamadas): fix(llamadas): aplicar color e icono configurados a las tipificaciones"
+                }
+            ]
+        },
         {
             "version": "1.16.0",
             "date": "2026-12-23",
