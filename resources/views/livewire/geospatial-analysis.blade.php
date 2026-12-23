@@ -260,7 +260,7 @@
     </div>
 </div>
 
-<script src="https://unpkg.com/deck.gl@latest/dist/dist.min.js"></script>
+<script src="https://unpkg.com/deck.gl@latest/dist.min.js"></script>
 <script>
     function geospatialMapController(initialDataset) {
         return {
