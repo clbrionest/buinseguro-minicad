@@ -102,3 +102,65 @@ document.addEventListener('livewire:navigated', () => {
         window.Alpine.store('appearance').apply();
     }
 });
+
+/**
+ * Compresión híbrida en cliente (<canvas>) para reducir el peso de fotos grandes antes de subirlas.
+ * Si el navegador no soporta canvas/Blob o falla la lectura, devuelve el archivo original
+ * para que EvidenceImageService lo procese en el servidor.
+ */
+window.cadCompressImageFile = async (file, maxDimension = 1600, quality = 0.80) => {
+    if (!file || !file.type || !file.type.startsWith('image/') || file.size < 350 * 1024) {
+        return file;
+    }
+
+    try {
+        const bitmap = await createImageBitmap(file);
+        let { width, height } = bitmap;
+
+        if (width > maxDimension || height > maxDimension) {
+            if (width >= height) {
+                height = Math.max(1, Math.round(height * (maxDimension / width)));
+                width = maxDimension;
+            } else {
+                width = Math.max(1, Math.round(width * (maxDimension / height)));
+                height = maxDimension;
+            }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close?.();
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        if (!blob || blob.size >= file.size) {
+            return file;
+        }
+
+        const safeBase = file.name.replace(/\.[^/.]+$/, '');
+        return new File([blob], `${safeBase}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+    } catch (_) {
+        return file;
+    }
+};
+
+window.cadUploadCompressedFiles = async (inputEl, livewireComponent, propertyName) => {
+    const rawFiles = Array.from(inputEl?.files || []);
+    if (!rawFiles.length || !livewireComponent) return;
+
+    const compressed = await Promise.all(
+        rawFiles.slice(0, 10).map((f) => window.cadCompressImageFile(f))
+    );
+
+    livewireComponent.uploadMultiple(
+        propertyName,
+        compressed,
+        () => {},
+        () => {},
+        () => {}
+    );
+};

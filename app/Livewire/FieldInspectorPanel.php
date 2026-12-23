@@ -13,7 +13,9 @@ use App\Models\PreventivePatrolCheckpoint;
 use App\Models\Procedure;
 use App\Models\ProcedureLog;
 use App\Models\SystemCatalogItem;
+use App\Services\EvidenceImageService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -37,6 +39,35 @@ class FieldInspectorPanel extends Component
     public $quick_note = '';
 
     public $quick_photo = null;
+
+    // Pestaña de casos en Modo Terreno: activos vs cerrados recientes del turno
+    public string $proceduresTab = 'active';
+
+    // Modal dedicado de Informe de Terreno del Inspector
+    public ?int $report_procedure_id = null;
+
+    public string $report_action_type = 'Novedad Terreno';
+
+    public string $report_external_agency = '';
+
+    public bool $report_close_after_derivation = false;
+
+    public string $report_closure_resolution = '';
+
+    public string $report_text = '';
+
+    /** @var array<int, mixed> */
+    public $report_photos = [];
+
+    /** @var array<int, array<string, mixed>> */
+    public array $reportMetaFields = [];
+
+    /** @var array<string, mixed> */
+    public array $reportMetaValues = [];
+
+    public string $reportCustomMetaLabel = '';
+
+    public string $reportCustomMetaValue = '';
 
     // Formulario para agregar puntos/hitos adicionales al patrullaje preventivo en curso
     public $showAddPatrolPointForm = false;
@@ -346,7 +377,7 @@ class FieldInspectorPanel extends Component
 
         $rules = [
             'quick_action_type' => 'required|in:Novedad Terreno,Derivación Externa,Cierre de Procedimiento',
-            'quick_photo' => 'nullable|image|max:5120',
+            'quick_photo' => 'nullable|image|max:10240',
         ];
         $messages = [];
 
@@ -367,7 +398,7 @@ class FieldInspectorPanel extends Component
         $this->validate($rules, $messages);
 
         if ($this->quick_photo) {
-            $path = $this->quick_photo->store('evidences', 'public');
+            $path = app(EvidenceImageService::class)->storeOptimized($this->quick_photo, 'evidences');
             Evidence::create([
                 'procedure_id' => $procedure->id,
                 'user_id' => Auth::id(),
@@ -455,6 +486,308 @@ class FieldInspectorPanel extends Component
         session()->flash('field_message', $feedback);
     }
 
+    public function openFieldReport(int $procedureId): void
+    {
+        $procedure = Procedure::with(['procedureType', 'logs.user', 'evidences.user'])->findOrFail($procedureId);
+        $user = Auth::user();
+        if ($user && ! $user->canAccessProcedure($procedure)) {
+            abort(403, 'No tienes permisos para operar un procedimiento no asignado a tu móvil.');
+        }
+
+        $this->resetValidation();
+        $this->report_procedure_id = $procedure->id;
+        $this->report_action_type = 'Novedad Terreno';
+        $this->report_external_agency = '';
+        $this->report_close_after_derivation = false;
+        $this->report_closure_resolution = '';
+        $this->report_text = '';
+        $this->report_photos = [];
+        $this->reportCustomMetaLabel = '';
+        $this->reportCustomMetaValue = '';
+
+        $storedMeta = is_array($procedure->metadata) ? $procedure->metadata : [];
+        $schema = $procedure->procedureType ? $procedure->procedureType->effective_meta_fields : [];
+        $schemaKeys = collect($schema)->pluck('key')->toArray();
+
+        foreach ($storedMeta as $k => $v) {
+            if (str_starts_with((string) $k, '_') || is_array($v)) {
+                continue;
+            }
+            if (! in_array($k, $schemaKeys, true) && $v !== '' && ! is_null($v)) {
+                $schema[] = [
+                    'key' => $k,
+                    'label' => ucwords(str_replace('_', ' ', (string) $k)),
+                    'type' => 'text',
+                    'placeholder' => '',
+                    'options' => '',
+                ];
+            }
+        }
+
+        $this->reportMetaFields = collect($schema)->map(function ($field) use ($procedure, $user) {
+            $field['editable'] = $procedure->canUserEditMetaKey((string) $field['key'], $user);
+
+            return $field;
+        })->values()->toArray();
+
+        $values = [];
+        foreach ($this->reportMetaFields as $field) {
+            $k = (string) $field['key'];
+            $values[$k] = $storedMeta[$k] ?? '';
+        }
+        $this->reportMetaValues = $values;
+    }
+
+    public function closeFieldReport(): void
+    {
+        $this->reset([
+            'report_procedure_id',
+            'report_external_agency',
+            'report_close_after_derivation',
+            'report_closure_resolution',
+            'report_text',
+            'report_photos',
+            'reportMetaFields',
+            'reportMetaValues',
+            'reportCustomMetaLabel',
+            'reportCustomMetaValue',
+        ]);
+        $this->report_action_type = 'Novedad Terreno';
+        $this->resetValidation();
+    }
+
+    public function updatedReportActionType(): void
+    {
+        $this->resetValidation(['report_external_agency', 'report_closure_resolution', 'report_text']);
+        if ($this->report_action_type !== 'Derivación Externa') {
+            $this->reset(['report_external_agency', 'report_close_after_derivation']);
+        }
+        if ($this->report_action_type !== 'Cierre de Procedimiento') {
+            $this->reset(['report_closure_resolution']);
+        }
+    }
+
+    public function addReportCustomMeta(): void
+    {
+        $label = trim($this->reportCustomMetaLabel);
+        $val = trim($this->reportCustomMetaValue);
+        if ($label === '') {
+            return;
+        }
+
+        $key = Str::slug($label, '_');
+        if ($key === '' || str_starts_with($key, '_')) {
+            $key = 'dato_'.(count($this->reportMetaFields) + 1);
+        }
+
+        if (! collect($this->reportMetaFields)->contains('key', $key)) {
+            $this->reportMetaFields[] = [
+                'key' => $key,
+                'label' => $label,
+                'type' => 'text',
+                'placeholder' => '',
+                'options' => '',
+                'editable' => true,
+            ];
+        }
+
+        $this->reportMetaValues[$key] = $val;
+        $this->reset(['reportCustomMetaLabel', 'reportCustomMetaValue']);
+    }
+
+    public function removeReportPendingPhoto(int $index): void
+    {
+        if (is_array($this->report_photos) && array_key_exists($index, $this->report_photos)) {
+            unset($this->report_photos[$index]);
+            $this->report_photos = array_values($this->report_photos);
+        }
+    }
+
+    public function saveFieldReport(): void
+    {
+        if (! $this->report_procedure_id) {
+            return;
+        }
+
+        $procedure = Procedure::findOrFail($this->report_procedure_id);
+        $user = Auth::user();
+        if ($user && ! $user->canAccessProcedure($procedure)) {
+            abort(403, 'No tienes permisos para operar un procedimiento no asignado a tu móvil.');
+        }
+
+        if ($procedure->status === 'Cerrado') {
+            $this->addError('report_text', 'Este procedimiento ya se encuentra cerrado.');
+
+            return;
+        }
+
+        $isDerivation = $this->report_action_type === 'Derivación Externa';
+        $isClosure = $this->report_action_type === 'Cierre de Procedimiento';
+
+        $rules = [
+            'report_action_type' => 'required|in:Novedad Terreno,Derivación Externa,Cierre de Procedimiento',
+            'report_photos' => 'nullable|array|max:10',
+            'report_photos.*' => 'image|max:10240',
+        ];
+        $messages = [
+            'report_photos.max' => 'Máximo 10 fotografías por envío.',
+            'report_photos.*.max' => 'Cada fotografía no puede superar 10 MB.',
+            'report_text.max' => 'El informe no puede superar los 20.000 caracteres.',
+        ];
+
+        if ($isDerivation) {
+            $rules['report_external_agency'] = 'required|string|max:255';
+            $messages['report_external_agency.required'] = 'Seleccione el organismo externo.';
+            $rules['report_text'] = 'nullable|string|max:20000';
+        } elseif ($isClosure) {
+            $rules['report_closure_resolution'] = 'required|string|max:255';
+            $messages['report_closure_resolution.required'] = 'Seleccione la resolución de cierre.';
+            $rules['report_text'] = 'nullable|string|max:20000';
+        } else {
+            $hasPhotos = is_array($this->report_photos) && count($this->report_photos) > 0;
+            $rules['report_text'] = ($hasPhotos ? 'nullable' : 'required').'|string|max:20000';
+            $messages['report_text.required'] = 'Ingrese el relato del informe o adjunte fotografías.';
+        }
+
+        $this->validate($rules, $messages);
+
+        // 1. Guardar antecedentes respetando autoría (el inspector no puede alterar antecedentes creados por otros)
+        $existingMeta = is_array($procedure->metadata) ? $procedure->metadata : [];
+        $authors = isset($existingMeta['_meta_authors']) && is_array($existingMeta['_meta_authors'])
+            ? $existingMeta['_meta_authors']
+            : [];
+        $cleanMeta = [];
+
+        foreach ($existingMeta as $k => $existingVal) {
+            if (str_starts_with((string) $k, '_') || is_array($existingVal)) {
+                continue;
+            }
+            if (! isset($authors[$k]) && $existingVal !== '' && ! is_null($existingVal)) {
+                $authors[$k] = $procedure->user_id;
+            }
+            if ($user->isInspectorOnly() && ! $procedure->canUserEditMetaKey((string) $k, $user)) {
+                $cleanMeta[$k] = $existingVal;
+            }
+        }
+
+        foreach ($this->reportMetaValues as $k => $val) {
+            if (str_starts_with((string) $k, '_') || is_array($val)) {
+                continue;
+            }
+            if ($user->isInspectorOnly() && ! $procedure->canUserEditMetaKey((string) $k, $user)) {
+                continue;
+            }
+            $trimmedVal = ! is_null($val) ? trim((string) $val) : '';
+            if ($trimmedVal !== '') {
+                $cleanMeta[$k] = $trimmedVal;
+                if (! isset($authors[$k])) {
+                    $authors[$k] = $user->id;
+                }
+            } else {
+                unset($authors[$k]);
+            }
+        }
+
+        if (! empty($authors)) {
+            $cleanMeta['_meta_authors'] = $authors;
+        }
+
+        foreach (['_assigned_inspector_id', '_assigned_inspector_name', '_derived_to', '_external_ref', '_closure_resolution'] as $internalKey) {
+            if (isset($existingMeta[$internalKey])) {
+                $cleanMeta[$internalKey] = $existingMeta[$internalKey];
+            }
+        }
+
+        // 2. Guardar múltiples fotos optimizadas
+        $uploadedCount = 0;
+        if (is_array($this->report_photos) && count($this->report_photos) > 0) {
+            $imageService = app(EvidenceImageService::class);
+            foreach ($this->report_photos as $imgFile) {
+                if (! $imgFile) {
+                    continue;
+                }
+                $path = $imageService->storeOptimized($imgFile, 'evidences');
+                Evidence::create([
+                    'procedure_id' => $procedure->id,
+                    'user_id' => Auth::id(),
+                    'file_path' => $path,
+                ]);
+                $uploadedCount++;
+            }
+        }
+
+        // 3. Construir registro de bitácora y estado resultante
+        $noteText = trim($this->report_text);
+        $oldStatus = $procedure->status;
+        $nextStatus = $oldStatus;
+        $logActionType = 'Informe de Terreno';
+
+        if ($isDerivation) {
+            $agency = trim($this->report_external_agency);
+            $logActionType = 'Coordinación Externa (Terreno)';
+            $nextStatus = $this->report_close_after_derivation ? 'Cerrado' : 'Derivado';
+            $header = "Derivado a: [{$agency}]".($this->report_close_after_derivation ? ' — Cierre tras derivación' : '');
+            $finalDescription = $noteText !== '' ? "{$header}. {$noteText}" : "{$header}.";
+
+            $cleanMeta['_derived_to'] = $agency;
+            if ($this->report_close_after_derivation) {
+                $cleanMeta['_closure_resolution'] = "Derivado a {$agency}";
+            }
+        } elseif ($isClosure) {
+            $res = trim($this->report_closure_resolution);
+            $logActionType = 'Informe de Cierre (Terreno)';
+            $nextStatus = 'Cerrado';
+            $header = "Resolución de Cierre: [{$res}]";
+            $finalDescription = $noteText !== '' ? "{$header}.\n{$noteText}" : "{$header}.";
+
+            $cleanMeta['_closure_resolution'] = $res;
+        } else {
+            $finalDescription = $noteText !== ''
+                ? $noteText
+                : ($uploadedCount > 1 ? "Adjunta {$uploadedCount} evidencias fotográficas desde Terreno." : 'Adjunta evidencia fotográfica desde Terreno.');
+        }
+
+        ProcedureLog::create([
+            'procedure_id' => $procedure->id,
+            'user_id' => Auth::id(),
+            'action_type' => $logActionType,
+            'description' => $finalDescription,
+        ]);
+
+        $updates = [
+            'metadata' => ! empty($cleanMeta) ? $cleanMeta : null,
+        ];
+
+        if ($nextStatus !== $oldStatus) {
+            $updates['status'] = $nextStatus;
+            if ($nextStatus === 'Cerrado' && ! $procedure->closed_at) {
+                $updates['closed_at'] = now();
+            }
+        }
+
+        $procedure->update($updates);
+
+        if ($nextStatus !== $oldStatus) {
+            AuditLog::record(
+                'procedure.status_changed',
+                'Procedimientos',
+                "Informe de Terreno en Procedimiento #{$procedure->id}: estado actualizado de \"{$oldStatus}\" a \"{$nextStatus}\".",
+                $procedure,
+                ['old_status' => $oldStatus, 'new_status' => $nextStatus, 'action_type' => $logActionType]
+            );
+        }
+
+        $savedId = $procedure->id;
+        $this->closeFieldReport();
+        $this->dispatch('field-report-saved', procedureId: $savedId);
+
+        session()->flash('field_message', match ($nextStatus) {
+            'Cerrado' => "Informe final enviado y Caso #{$savedId} cerrado.",
+            'Derivado' => "Derivación registrada para el Caso #{$savedId}.",
+            default => "Informe de terreno guardado en el Caso #{$savedId}.",
+        });
+    }
+
     public function resolveEventReportFromField($reportId)
     {
         $report = EventReport::findOrFail($reportId);
@@ -485,14 +818,25 @@ class FieldInspectorPanel extends Component
             : null;
 
         $assignedProcedures = collect();
+        $recentClosedProcedures = collect();
         $assignedEventReports = collect();
         $activePreventivePatrol = null;
 
         if ($currentDevice) {
             $assignedProcedures = Procedure::with(['sector', 'procedureType', 'origin'])
+                ->withCount(['logs', 'evidences'])
                 ->where('device_id', $currentDevice->id)
                 ->whereIn('status', ['En Camino', 'En el Lugar', 'Derivado'])
                 ->orderBy('created_at', 'desc')
+                ->get();
+
+            $recentClosedProcedures = Procedure::with(['sector', 'procedureType', 'origin'])
+                ->withCount(['logs', 'evidences'])
+                ->where('device_id', $currentDevice->id)
+                ->where('status', 'Cerrado')
+                ->where('updated_at', '>=', now()->subHours(12))
+                ->orderBy('closed_at', 'desc')
+                ->take(10)
                 ->get();
 
             $assignedEventReports = EventReport::with(['event', 'sector'])
@@ -511,10 +855,16 @@ class FieldInspectorPanel extends Component
 
         $catalogs = ShowProcedure::splitResolutionsCatalog();
 
+        $activeReportProcedure = $this->report_procedure_id
+            ? Procedure::with(['sector', 'procedureType', 'logs.user', 'evidences.user'])->find($this->report_procedure_id)
+            : null;
+
         return view('livewire.field-inspector-panel', [
             'devices' => $devices,
             'currentDevice' => $currentDevice,
             'assignedProcedures' => $assignedProcedures,
+            'recentClosedProcedures' => $recentClosedProcedures,
+            'activeReportProcedure' => $activeReportProcedure,
             'assignedEventReports' => $assignedEventReports,
             'activePreventivePatrol' => $activePreventivePatrol,
             'landmarks' => Landmark::orderBy('name')->get(),

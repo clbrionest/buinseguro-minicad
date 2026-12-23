@@ -926,11 +926,11 @@
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pt-3 border-t border-slate-100">
                         <div class="space-y-2 flex-1">
                             <div class="flex flex-wrap items-center gap-3">
-                                <label class="text-xs font-bold text-slate-700">📷 Evidencias (Opcional, múltiples fotos):</label>
+                                <label class="text-xs font-bold text-slate-700">📷 Evidencias (hasta 10 fotos):</label>
                                 <input type="file"
-                                       wire:model="photos"
                                        multiple
                                        accept="image/*"
+                                       @change="window.cadUploadCompressedFiles($event.target, $wire, 'photos')"
                                        class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                             </div>
 

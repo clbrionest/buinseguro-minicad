@@ -12,6 +12,7 @@ use App\Models\ProcedureLog;
 use App\Models\ProcedureType;
 use App\Models\SystemCatalogItem;
 use App\Models\User;
+use App\Services\EvidenceImageService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -540,14 +541,14 @@ class ShowProcedure extends Component
         // 1. Validación contextual según el tipo de actuación elegida
         $rules = [
             'action_type' => 'required|string|max:255',
-            'photo' => 'nullable|image|max:5120',
+            'photo' => 'nullable|image|max:10240',
             'photos' => 'nullable|array|max:10',
-            'photos.*' => 'image|max:5120',
+            'photos.*' => 'image|max:10240',
         ];
         $messages = [
             'photos.max' => 'Puedes adjuntar un máximo de 10 imágenes por actuación.',
             'photos.*.image' => 'Todos los archivos adjuntos deben ser imágenes válidas.',
-            'photos.*.max' => 'Cada imagen no puede superar los 5 MB.',
+            'photos.*.max' => 'Cada imagen no puede superar los 10 MB.',
         ];
 
         if ($isDerivation) {
@@ -599,8 +600,9 @@ class ShowProcedure extends Component
             }
         }
 
+        $imageService = app(EvidenceImageService::class);
         foreach ($filesToStore as $imgFile) {
-            $path = $imgFile->store('evidences', 'public');
+            $path = $imageService->storeOptimized($imgFile, 'evidences');
 
             Evidence::create([
                 'procedure_id' => $this->procedure->id,
