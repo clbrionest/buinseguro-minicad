@@ -39,6 +39,30 @@
                 {{-- Formulario --}}
                 <form wire:submit.prevent="save" class="p-6 space-y-5">
                     
+                    {{-- Selector de Modo de Patrullaje --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition {{ $tracking_mode === 'predeterminado' ? 'border-brand-cobalt bg-brand-cobalt/5' : 'border-ui-border bg-ui-subtle hover:border-brand-cobalt/40' }}">
+                            <input type="radio"
+                                   wire:model.live="tracking_mode"
+                                   value="predeterminado"
+                                   class="mt-0.5 text-brand-cobalt focus:ring-brand-cobalt">
+                            <div>
+                                <div class="text-xs font-black text-ui-fg">Predeterminado</div>
+                                <div class="text-[11px] text-ui-muted">Hitos y puntos de control asignados antes de iniciar.</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition {{ $tracking_mode === 'automatico' ? 'border-brand-cobalt bg-brand-cobalt/5' : 'border-ui-border bg-ui-subtle hover:border-brand-cobalt/40' }}">
+                            <input type="radio"
+                                   wire:model.live="tracking_mode"
+                                   value="automatico"
+                                   class="mt-0.5 text-brand-cobalt focus:ring-brand-cobalt">
+                            <div>
+                                <div class="text-xs font-black text-ui-fg">Automático (GPS)</div>
+                                <div class="text-[11px] text-ui-muted">Inicia en blanco; registra ruta, hitos al paso y detenciones.</div>
+                            </div>
+                        </label>
+                    </div>
+
                     {{-- Bloque 1: Asignación de Unidad y Sector --}}
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-ui-subtle p-4 rounded-xl border border-ui-border">
                         {{-- Móvil / Vehículo --}}
@@ -123,6 +147,12 @@
                     </div>
 
                     {{-- Bloque 3: Asignación de Hitos y Puntos de Control --}}
+                    @if($tracking_mode === 'automatico')
+                        <div class="bg-ui-subtle p-4 rounded-xl border border-brand-cobalt/30 text-xs text-ui-muted flex items-center gap-3">
+                            <i class="fa-solid fa-route text-brand-cobalt dark:text-brand-cobalt-light text-base"></i>
+                            <span>El patrullaje iniciará en blanco. La ruta GPS, los hitos cercanos y las detenciones se registrarán automáticamente hasta que el inspector o la central lo finalicen.</span>
+                        </div>
+                    @else
                     <div class="bg-ui-subtle p-4 rounded-xl border border-ui-border space-y-3">
                         <div class="flex items-center justify-between flex-wrap gap-2 border-b border-ui-border pb-2">
                             <div>
@@ -211,6 +241,7 @@
                             @endif
                         </div>
                     </div>
+                    @endif
 
                     {{-- Botonera de Acción --}}
                     <div class="flex items-center justify-between border-t border-ui-border pt-4">

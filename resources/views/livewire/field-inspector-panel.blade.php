@@ -330,10 +330,19 @@
                         🛡️ Patrullaje Preventivo: {{ $activePreventivePatrol->folio }}
                     </a>
                     <span class="text-[11px] font-bold text-ui-muted">({{ $activePreventivePatrol->patrol_type }})</span>
+                    @if($activePreventivePatrol->isAutomatic())
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200">
+                            Automático
+                        </span>
+                    @endif
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-mono font-bold text-ui-fg">
-                        {{ $activePreventivePatrol->validated_checkpoints_count }}/{{ $activePreventivePatrol->total_checkpoints_count }} validados
+                        @if($activePreventivePatrol->isAutomatic())
+                            {{ $activePreventivePatrol->validated_checkpoints_count }} hitos · {{ count($activePreventivePatrol->gps_stops ?: []) }} detenciones
+                        @else
+                            {{ $activePreventivePatrol->validated_checkpoints_count }}/{{ $activePreventivePatrol->total_checkpoints_count }} validados
+                        @endif
                     </span>
                     <button type="button"
                             wire:click="toggleAddPatrolPointForm"
@@ -345,6 +354,13 @@
                             wire:click="$dispatch('openModalWithPatrol', { patrolId: {{ $activePreventivePatrol->id }} })"
                             class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-2.5 py-1 rounded-lg transition shadow-xs">
                         + Iniciar Caso desde Patrullaje
+                    </button>
+                    <button type="button"
+                            wire:click="completeActivePatrol"
+                            wire:confirm="¿Finalizar el patrullaje {{ $activePreventivePatrol->folio }}?"
+                            class="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold text-xs px-2.5 py-1 rounded-lg transition shadow-xs inline-flex items-center gap-1">
+                        <i class="fa-solid fa-flag-checkered text-[11px]"></i>
+                        <span>Finalizar Patrullaje</span>
                     </button>
                 </div>
             </div>

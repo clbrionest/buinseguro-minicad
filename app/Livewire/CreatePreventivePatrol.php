@@ -28,6 +28,8 @@ class CreatePreventivePatrol extends Component
 
     public $patrol_type = 'Ronda Preventiva General';
 
+    public string $tracking_mode = PreventivePatrol::MODE_PREDETERMINADO;
+
     public $started_at = '';
 
     public $start_odometer = '';
@@ -132,6 +134,7 @@ class CreatePreventivePatrol extends Component
             'new_checkpoint_lng',
         ]);
         $this->patrol_type = 'Ronda Preventiva General';
+        $this->tracking_mode = PreventivePatrol::MODE_PREDETERMINADO;
         $this->started_at = Carbon::now()->format('Y-m-d\TH:i');
     }
 
@@ -183,6 +186,7 @@ class CreatePreventivePatrol extends Component
             'device_id' => 'required|exists:devices,id',
             'sector_id' => 'required|exists:sectors,id',
             'patrol_type' => 'required|string|max:120',
+            'tracking_mode' => 'required|in:predeterminado,automatico',
             'started_at' => 'required|date',
             'start_odometer' => 'nullable|integer|min:0',
             'mission_objective' => 'nullable|string|max:1500',
@@ -195,6 +199,7 @@ class CreatePreventivePatrol extends Component
 
         $device = Device::findOrFail($this->device_id);
         $folio = PreventivePatrol::generateNextFolio();
+        $isAutomatic = $this->tracking_mode === PreventivePatrol::MODE_AUTOMATICO;
 
         // Buscar si el móvil tiene un turno de asignación activo en flota
         $activeAssignment = PatrolAssignment::where('device_id', $this->device_id)
@@ -203,7 +208,7 @@ class CreatePreventivePatrol extends Component
             ->first();
 
         $initialRoute = null;
-        if ($device->last_lat && $device->last_lng) {
+        if (! $isAutomatic && $device->last_lat && $device->last_lng) {
             $initialRoute = [
                 [
                     'lat' => (float) $device->last_lat,
@@ -221,53 +226,57 @@ class CreatePreventivePatrol extends Component
             'user_id' => Auth::id(),
             'patrol_assignment_id' => $activeAssignment?->id,
             'patrol_type' => $this->patrol_type,
+            'tracking_mode' => $this->tracking_mode,
             'status' => 'En Curso',
             'started_at' => Carbon::parse($this->started_at),
             'start_odometer' => $this->start_odometer ?: null,
             'mission_objective' => trim((string) $this->mission_objective) ?: null,
             'gps_route' => $initialRoute,
+            'gps_stops' => [],
         ]);
 
-        // Crear los hitos seleccionados desde catálogo
+        // En modo predeterminado se asignan hitos previos; en modo automático parte en blanco
         $order = 1;
-        if (! empty($this->selected_landmarks)) {
-            $landmarksList = Landmark::whereIn('id', $this->selected_landmarks)->get();
-            foreach ($landmarksList as $lm) {
+        if (! $isAutomatic) {
+            if (! empty($this->selected_landmarks)) {
+                $landmarksList = Landmark::whereIn('id', $this->selected_landmarks)->get();
+                foreach ($landmarksList as $lm) {
+                    PreventivePatrolCheckpoint::create([
+                        'preventive_patrol_id' => $patrol->id,
+                        'landmark_id' => $lm->id,
+                        'name' => $lm->name,
+                        'address' => $lm->address,
+                        'latitude' => $lm->latitude,
+                        'longitude' => $lm->longitude,
+                        'order' => $order++,
+                        'status' => 'Pendiente',
+                    ]);
+                }
+            }
+
+            foreach ($this->custom_checkpoints as $cp) {
                 PreventivePatrolCheckpoint::create([
                     'preventive_patrol_id' => $patrol->id,
-                    'landmark_id' => $lm->id,
-                    'name' => $lm->name,
-                    'address' => $lm->address,
-                    'latitude' => $lm->latitude,
-                    'longitude' => $lm->longitude,
+                    'landmark_id' => null,
+                    'name' => $cp['name'],
+                    'address' => $cp['address'],
+                    'latitude' => $cp['latitude'],
+                    'longitude' => $cp['longitude'],
                     'order' => $order++,
                     'status' => 'Pendiente',
                 ]);
             }
         }
 
-        // Crear los hitos adicionales personalizados
-        foreach ($this->custom_checkpoints as $cp) {
-            PreventivePatrolCheckpoint::create([
-                'preventive_patrol_id' => $patrol->id,
-                'landmark_id' => null,
-                'name' => $cp['name'],
-                'address' => $cp['address'],
-                'latitude' => $cp['latitude'],
-                'longitude' => $cp['longitude'],
-                'order' => $order++,
-                'status' => 'Pendiente',
-            ]);
-        }
-
         AuditLog::record(
             'preventive_patrol.created',
             'Patrullaje Preventivo',
-            "Inicio de Patrullaje Preventivo Folio {$patrol->folio} con Móvil {$device->name} en sector {$patrol->sector?->name}.",
+            "Inicio de Patrullaje Preventivo Folio {$patrol->folio} (Modo: ".($isAutomatic ? 'Automático' : 'Predeterminado').") con Móvil {$device->name} en sector {$patrol->sector?->name}.",
             $patrol,
             [
                 'device_id' => $patrol->device_id,
                 'sector_id' => $patrol->sector_id,
+                'tracking_mode' => $patrol->tracking_mode,
                 'checkpoints_count' => $order - 1,
             ]
         );

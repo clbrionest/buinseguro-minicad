@@ -143,6 +143,11 @@
                                 <span class="text-[11px] text-ui-muted block truncate max-w-[200px]" title="{{ $p->patrol_type }}">
                                     {{ $p->patrol_type }}
                                 </span>
+                                @if($p->isAutomatic())
+                                    <span class="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200">
+                                        Automático
+                                    </span>
+                                @endif
                             </td>
 
                             {{-- Móvil & Tripulación --}}
@@ -185,7 +190,13 @@
                                         <div class="h-full rounded-full transition-all duration-300 {{ $percent === 100 ? 'bg-emerald-500' : ($percent > 50 ? 'bg-blue-500' : 'bg-amber-500') }}"
                                              style="width: {{ $percent }}%"></div>
                                     </div>
-                                    <span class="text-[10px] text-ui-muted mt-0.5 font-mono">{{ $percent }}%</span>
+                                    <span class="text-[10px] text-ui-muted mt-0.5 font-mono">
+                                        @if($p->isAutomatic())
+                                            {{ count($p->gps_stops ?: []) }} detenciones
+                                        @else
+                                            {{ $percent }}%
+                                        @endif
+                                    </span>
                                 </div>
                             </td>
 
