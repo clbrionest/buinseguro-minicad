@@ -153,16 +153,23 @@
                                     </div>
                                 @else
                                     @if($call->classification)
+                                        @php
+                                            $clsStyle = $classificationStyles[$call->classification] ?? [
+                                                'badge' => 'bg-amber-100 text-amber-800 border-amber-300',
+                                                'icon' => 'fa-tag',
+                                            ];
+                                        @endphp
                                         <div class="inline-flex flex-col items-center gap-1">
                                             <div class="inline-flex items-center gap-1.5">
-                                                <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold border border-amber-200">
-                                                    {{ $call->classification }}
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border {{ $clsStyle['badge'] }}">
+                                                    <i class="fa-solid {{ $clsStyle['icon'] }} text-[10px]" aria-hidden="true"></i>
+                                                    <span>{{ $call->classification }}</span>
                                                 </span>
                                                 <button type="button"
                                                         wire:click="openNoteModal({{ $call->id }})"
                                                         title="{{ $call->notes ? 'Ver descripción de tipificación' : 'Ver detalle de tipificación (sin nota)' }}"
                                                         aria-label="Ver descripción de tipificación de la llamada #{{ $call->id }}"
-                                                        class="inline-flex items-center justify-center w-6 h-6 rounded-md border transition {{ $call->notes ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100' : 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' }}">
+                                                        class="inline-flex items-center justify-center w-6 h-6 rounded-md border transition {{ $call->notes ? $clsStyle['badge'].' hover:opacity-85' : 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' }}">
                                                     <i class="fa-solid {{ $call->notes ? 'fa-comment-dots' : 'fa-circle-info' }} text-[11px]" aria-hidden="true"></i>
                                                 </button>
                                             </div>
@@ -572,10 +579,16 @@
                         </div>
                     </div>
 
+                    @php
+                        $noteClsStyle = $classificationStyles[$selectedCallForNote->classification] ?? [
+                            'badge' => 'bg-amber-100 text-amber-800 border-amber-300',
+                            'icon' => 'fa-tag',
+                        ];
+                    @endphp
                     <div>
                         <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Motivo / Clasificación</span>
-                        <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md text-xs font-black border border-amber-200">
-                            <i class="fa-solid fa-tag text-[10px]" aria-hidden="true"></i>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-black border {{ $noteClsStyle['badge'] }}">
+                            <i class="fa-solid {{ $noteClsStyle['icon'] }} text-[10px]" aria-hidden="true"></i>
                             <span>{{ $selectedCallForNote->classification }}</span>
                         </span>
                     </div>
