@@ -295,6 +295,49 @@ class FieldInspectorPanel extends Component
         session()->flash('field_message', "Hito '{$checkpoint->name}' validado con éxito.");
     }
 
+    public function completeActivePatrol(): void
+    {
+        if (! $this->selected_device_id) {
+            return;
+        }
+
+        $user = Auth::user();
+        if ($user && $user->isInspectorOnly()) {
+            if (! in_array((int) $this->selected_device_id, $user->assignedDeviceIds(), true)) {
+                abort(403, 'Solo puedes finalizar el patrullaje del móvil asignado a tu turno.');
+            }
+        }
+
+        $activePatrol = PreventivePatrol::where('device_id', $this->selected_device_id)
+            ->where('status', 'En Curso')
+            ->latest('started_at')
+            ->first();
+
+        if (! $activePatrol) {
+            return;
+        }
+
+        $activePatrol->update([
+            'status' => 'Completado',
+            'ended_at' => now(),
+        ]);
+
+        AuditLog::record(
+            'preventive_patrol.completed',
+            'Patrullaje Preventivo',
+            "Cierre de Patrullaje Preventivo Folio {$activePatrol->folio} desde Consola Terreno. Duración: {$activePatrol->duration_formatted}.",
+            $activePatrol,
+            [
+                'tracking_mode' => $activePatrol->tracking_mode,
+                'validated_checkpoints' => $activePatrol->validated_checkpoints_count,
+                'total_checkpoints' => $activePatrol->total_checkpoints_count,
+                'stops_count' => count($activePatrol->gps_stops ?: []),
+            ]
+        );
+
+        session()->flash('field_message', "Patrullaje {$activePatrol->folio} finalizado correctamente.");
+    }
+
     public function confirmArrivalFromField($procedureId, $lat = null, $lng = null)
     {
         $procedure = Procedure::findOrFail($procedureId);

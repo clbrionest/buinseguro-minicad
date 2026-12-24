@@ -34,6 +34,13 @@
                 <span class="text-xs px-2.5 py-1 rounded-lg bg-ui-subtle border border-ui-border font-bold text-ui-muted">
                     {{ $patrol->patrol_type }}
                 </span>
+
+                @if($patrol->isAutomatic())
+                    <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 font-black">
+                        <i class="fa-solid fa-route text-[10px]"></i>
+                        <span>Automático</span>
+                    </span>
+                @endif
             </div>
         </div>
 
@@ -260,6 +267,56 @@
                 </div>
             </div>
 
+            {{-- DETENCIONES REGISTRADAS POR GPS --}}
+            @php
+                $gpsStops = is_array($patrol->gps_stops) ? $patrol->gps_stops : [];
+            @endphp
+            @if($patrol->isAutomatic() || count($gpsStops) > 0)
+                <div class="bg-ui-card p-5 rounded-2xl border border-ui-border shadow-xs">
+                    <div class="flex items-center justify-between border-b border-ui-border pb-3 mb-3">
+                        <h3 class="font-black text-sm text-ui-fg flex items-center gap-2">
+                            <i class="fa-solid fa-circle-pause text-amber-500"></i>
+                            <span>Detenciones Registradas ({{ count($gpsStops) }})</span>
+                        </h3>
+                    </div>
+
+                    @if(count($gpsStops) > 0)
+                        <div class="divide-y divide-ui-border">
+                            @foreach($gpsStops as $idx => $stop)
+                                @php
+                                    $secs = (int) ($stop['duration_seconds'] ?? 0);
+                                    $mins = intdiv($secs, 60);
+                                    $remSecs = $secs % 60;
+                                    $durLabel = $mins > 0 ? "{$mins}m {$remSecs}s" : "{$remSecs}s";
+                                    $startLbl = ! empty($stop['started_at']) ? \Carbon\Carbon::parse($stop['started_at'])->format('H:i:s') : '--:--';
+                                    $endLbl = ! empty($stop['ended_at']) ? \Carbon\Carbon::parse($stop['ended_at'])->format('H:i:s') : '--:--';
+                                @endphp
+                                <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                                    <div>
+                                        <div class="font-bold text-ui-fg">
+                                            Detención #{{ $idx + 1 }}
+                                            @if(!empty($stop['landmark_name']))
+                                                · <span class="text-brand-cobalt dark:text-brand-cobalt-light">{{ $stop['landmark_name'] }}</span>
+                                            @endif
+                                        </div>
+                                        <div class="text-[11px] font-mono text-ui-muted">
+                                            {{ $startLbl }} — {{ $endLbl }} · {{ number_format((float) ($stop['lat'] ?? 0), 5) }}, {{ number_format((float) ($stop['lng'] ?? 0), 5) }}
+                                        </div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-300 font-mono font-black text-[11px] shrink-0">
+                                        {{ $durLabel }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-xs text-ui-muted py-4 text-center">
+                            Sin detenciones registradas hasta el momento.
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             {{-- PROCEDIMIENTOS INICIADOS DESDE ESTE PATRULLAJE --}}
             <div class="bg-ui-card p-5 rounded-2xl border border-ui-border shadow-xs">
                 <div class="flex items-center justify-between border-b border-ui-border pb-3 mb-3">
@@ -332,6 +389,10 @@
                     <div class="flex items-center gap-1.5">
                         <span class="w-3 h-0.5 bg-blue-500"></span>
                         <span>Traza Ruta GPS</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <span>Detención GPS</span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="text-xs">🚓</span>
@@ -407,6 +468,7 @@
 
         const checkpoints = @json($patrol->checkpoints);
         const gpsRoute = @json($patrol->gps_route ?: []);
+        const gpsStops = @json($patrol->gps_stops ?: []);
         const procedures = @json($patrol->procedures);
         const deviceLat = {{ $patrol->device?->last_lat ? (float)$patrol->device->last_lat : 'null' }};
         const deviceLng = {{ $patrol->device?->last_lng ? (float)$patrol->device->last_lng : 'null' }};
@@ -449,6 +511,29 @@
                     fontSize: '11px',
                 },
                 title: `${cp.order}. ${cp.name} (${cp.status})`,
+            });
+        });
+
+        // 2.5 Dibujar Detenciones GPS
+        gpsStops.forEach((stop, idx) => {
+            if (!stop.lat || !stop.lng) return;
+            const pos = { lat: parseFloat(stop.lat), lng: parseFloat(stop.lng) };
+            bounds.extend(pos);
+            hasPoints = true;
+
+            const mins = Math.floor((stop.duration_seconds || 0) / 60);
+            new google.maps.Marker({
+                position: pos,
+                map: map,
+                icon: {
+                    path: google.maps.SymbolPath.CIRCLE,
+                    scale: 8,
+                    fillColor: '#F59E0B',
+                    fillOpacity: 0.95,
+                    strokeColor: '#FFFFFF',
+                    strokeWeight: 2,
+                },
+                title: `Detención #${idx + 1} (${mins} min)${stop.landmark_name ? ' · ' + stop.landmark_name : ''}`,
             });
         });
 
