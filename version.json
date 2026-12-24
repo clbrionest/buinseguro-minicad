@@ -1,9 +1,25 @@
 {
-    "version": "1.16.1",
-    "released_at": "2026-12-23",
+    "version": "1.17.0",
+    "released_at": "2026-12-24",
     "branch": "main",
-    "last_commit": "ba389a7",
+    "last_commit": "9846db6",
     "releases": [
+        {
+            "version": "1.17.0",
+            "date": "2026-12-24",
+            "type": "minor",
+            "title": "Feat/patrullaje preventivo automatico",
+            "pr_refs": [
+                "PR #42"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "patrullaje-preventivo-automatico",
+                    "description": "PR #42 (feat/patrullaje-preventivo-automatico): Feat/patrullaje preventivo automatico"
+                }
+            ]
+        },
         {
             "version": "1.16.1",
             "date": "2026-12-23",

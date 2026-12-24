@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.17.0] - 2026-12-24 — `PR #42`
+**Feat/patrullaje preventivo automatico**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[patrullaje-preventivo-automatico]** PR #42 (feat/patrullaje-preventivo-automatico): Feat/patrullaje preventivo automatico
+
 ## [v1.16.1] - 2026-12-23 — `PR #44`
 **Fix(llamadas): aplicar color e icono configurados a las tipificaciones**
 
