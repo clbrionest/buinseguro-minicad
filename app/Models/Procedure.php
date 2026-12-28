@@ -388,6 +388,11 @@ class Procedure extends Model
         return $result;
     }
 
+    public function searchIndex()
+    {
+        return $this->hasOne(ProcedureSearchIndex::class, 'procedure_id');
+    }
+
     /**
      * Devuelve todas las llamadas asociadas al procedimiento (llamada origen, vinculadas manualmente y de anexos).
      *

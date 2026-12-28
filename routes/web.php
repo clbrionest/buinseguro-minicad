@@ -24,6 +24,7 @@ use App\Models\AuditLog;
 use App\Models\OperatorShift;
 use App\Models\PreventivePatrol;
 use App\Models\Procedure;
+use App\Services\ProcedureSearchIndexService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -190,6 +191,63 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:Administrador|Supervisor'])->group(function () {
         Route::get('/analisis-territorial', GeospatialAnalysis::class)
             ->name('reports.geospatial');
+
+        Route::get('/reportes/procedimientos/imprimir', function (Request $request) {
+            $search = trim((string) $request->query('q', ''));
+            $startDate = (string) $request->query('start_date', '');
+            $endDate = (string) $request->query('end_date', '');
+            $channelScope = (string) $request->query('medio', '');
+            $phoneOriginIds = ProceduresHistory::phoneOriginIds();
+
+            $query = Procedure::with(['origin', 'sector', 'procedureType', 'device', 'user', 'logs'])
+                ->when($startDate !== '', fn ($q) => $q->whereDate('created_at', '>=', $startDate))
+                ->when($endDate !== '', fn ($q) => $q->whereDate('created_at', '<=', $endDate))
+                ->when($request->query('origin_id'), fn ($q, $v) => $q->where('origin_id', $v))
+                ->when($request->query('sector_id'), fn ($q, $v) => $q->where('sector_id', $v))
+                ->when($request->query('procedure_type_id'), fn ($q, $v) => $q->where('procedure_type_id', $v))
+                ->when($request->query('status'), fn ($q, $v) => $q->where('status', $v))
+                ->when($request->query('device_id'), fn ($q, $v) => $q->where('device_id', $v))
+                ->when($request->query('user_id'), fn ($q, $v) => $q->where('user_id', $v))
+                ->when($request->query('derived_to'), fn ($q, $v) => $q->where('metadata->_derived_to', $v))
+                ->when($request->query('closure_resolution'), fn ($q, $v) => $q->where('metadata->_closure_resolution', $v))
+                ->when($request->boolean('only_high_relevance'), fn ($q) => $q->where('is_high_relevance', true));
+
+            if ($channelScope === 'phone') {
+                $query->where(function ($q) use ($phoneOriginIds) {
+                    $q->whereNotNull('call_id');
+                    if (! empty($phoneOriginIds)) {
+                        $q->orWhereIn('origin_id', $phoneOriginIds);
+                    }
+                });
+            } elseif ($channelScope === 'non_phone') {
+                $query->whereNull('call_id');
+                if (! empty($phoneOriginIds)) {
+                    $query->where(fn ($q) => $q->whereNull('origin_id')->orWhereNotIn('origin_id', $phoneOriginIds));
+                }
+            }
+
+            if ($search !== '') {
+                ProcedureSearchIndexService::applySearchToQuery($query, $search);
+            }
+
+            $procedures = $query->orderByDesc('created_at')->limit(100)->get();
+
+            AuditLog::record(
+                'procedure.export',
+                'Buscador Global',
+                "Emisión de Informe PDF filtrado ({$procedures->count()} procedimientos)".($search !== '' ? " · Búsqueda: \"{$search}\"" : '').'.',
+                null,
+                ['format' => 'filtered_pdf', 'search' => $search ?: null, 'count' => $procedures->count()]
+            );
+
+            return view('reports.procedures-filtered-print', [
+                'procedures' => $procedures,
+                'search' => $search,
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'maskSensitive' => $request->boolean('mask_sensitive'),
+            ]);
+        })->name('reports.procedures.print');
 
         Route::get('/reportes/ejecutivo', function (Request $request) {
             $startDate = (string) $request->query('start_date', now()->subDays(29)->format('Y-m-d'));

@@ -3,6 +3,8 @@
 namespace App\Exports;
 
 use App\Models\Procedure;
+use App\Services\ProcedureSearchIndexService;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -28,6 +30,14 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
 
     public bool $onlyHighRelevance = false;
 
+    public ?string $search = null;
+
+    public $origin_id = null;
+
+    public ?string $derivedTo = null;
+
+    public ?string $closureResolution = null;
+
     public function __construct(
         $startDate,
         $endDate,
@@ -36,7 +46,11 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
         $device_id = null,
         $status_filter = null,
         $user_id = null,
-        bool $onlyHighRelevance = false
+        bool $onlyHighRelevance = false,
+        ?string $search = null,
+        $origin_id = null,
+        ?string $derivedTo = null,
+        ?string $closureResolution = null
     ) {
         $this->startDate = $startDate;
         $this->endDate = $endDate;
@@ -46,22 +60,35 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
         $this->status_filter = $status_filter;
         $this->user_id = $user_id;
         $this->onlyHighRelevance = $onlyHighRelevance;
+        $this->search = $search;
+        $this->origin_id = $origin_id;
+        $this->derivedTo = $derivedTo;
+        $this->closureResolution = $closureResolution;
     }
 
     public function query()
     {
-        return Procedure::query()
-            ->with(['sector', 'procedureType', 'initialProcedureType', 'device', 'user', 'origin', 'patrolAssignment.crew'])
+        $query = Procedure::query()
+            ->with(['sector', 'procedureType', 'initialProcedureType', 'device', 'user', 'origin', 'patrolAssignment.crew', 'logs'])
             ->withCount(['logs', 'evidences'])
             ->when($this->startDate, fn ($q) => $q->whereDate('procedures.created_at', '>=', $this->startDate))
             ->when($this->endDate, fn ($q) => $q->whereDate('procedures.created_at', '<=', $this->endDate))
             ->when($this->sector_id, fn ($q) => $q->where('procedures.sector_id', $this->sector_id))
             ->when($this->procedure_type_id, fn ($q) => $q->where('procedures.procedure_type_id', $this->procedure_type_id))
+            ->when($this->origin_id, fn ($q) => $q->where('procedures.origin_id', $this->origin_id))
             ->when($this->device_id, fn ($q) => $q->where('procedures.device_id', $this->device_id))
             ->when($this->status_filter, fn ($q) => $q->where('procedures.status', $this->status_filter))
             ->when($this->user_id, fn ($q) => $q->where('procedures.user_id', $this->user_id))
             ->when($this->onlyHighRelevance, fn ($q) => $q->where('procedures.is_high_relevance', true))
+            ->when($this->derivedTo, fn ($q) => $q->where('procedures.metadata->_derived_to', $this->derivedTo))
+            ->when($this->closureResolution, fn ($q) => $q->where('procedures.metadata->_closure_resolution', $this->closureResolution))
             ->orderBy('procedures.created_at', 'desc');
+
+        if ($this->search && trim($this->search) !== '') {
+            ProcedureSearchIndexService::applySearchToQuery($query, $this->search);
+        }
+
+        return $query;
     }
 
     public function headings(): array
@@ -88,6 +115,7 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
             'SLA Arribo al Lugar (min)',
             'Distancia GPS Móvil (m)',
             'Actuaciones en Bitácora',
+            'Resumen Bitácora',
             'Evidencias Adjuntas',
             'Operador / Registrado Por',
         ];
@@ -108,6 +136,10 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
         $metaText = collect($procedure->formatted_metadata)
             ->map(fn ($m) => "{$m['label']}: {$m['value']}")
             ->join(' | ') ?: 'S/A';
+
+        $logsSummary = $procedure->logs
+            ->map(fn ($l) => '['.($l->action_type ?: 'Novedad').'] '.Str::limit((string) $l->description, 160))
+            ->implode(' || ') ?: 'Sin actuaciones';
 
         return [
             $procedure->id,
@@ -131,6 +163,7 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
             $procedure->arrived_at ? $procedure->arrival_minutes : 'N/A',
             ! is_null($procedure->mobile_arrival_distance) ? $procedure->mobile_arrival_distance : 'N/A',
             $procedure->logs_count ?? 0,
+            Str::limit($logsSummary, 1000),
             $procedure->evidences_count ?? 0,
             $procedure->user->name ?? 'Sistema',
         ];

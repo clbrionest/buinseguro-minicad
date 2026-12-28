@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Models\AuditLog;
+use App\Models\Call;
+use App\Models\Procedure;
+use App\Models\ProcedureLog;
+use App\Services\ProcedureSearchIndexService;
 use App\Services\VersionService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
@@ -40,6 +44,29 @@ class AppServiceProvider extends ServiceProvider
                 'cadRecentChanges' => $versionService->getRecentChangesSummary(5),
             ]);
         });
+        // Sincronización automática del índice de búsqueda profunda
+        Procedure::saved(function (Procedure $procedure): void {
+            ProcedureSearchIndexService::sync($procedure);
+        });
+
+        ProcedureLog::saved(function (ProcedureLog $log): void {
+            if ($log->procedure) {
+                ProcedureSearchIndexService::sync($log->procedure);
+            }
+        });
+
+        ProcedureLog::deleted(function (ProcedureLog $log): void {
+            if ($log->procedure) {
+                ProcedureSearchIndexService::sync($log->procedure);
+            }
+        });
+
+        Call::saved(function (Call $call): void {
+            if ($call->procedure_id && $call->procedure) {
+                ProcedureSearchIndexService::sync($call->procedure);
+            }
+        });
+
         // Auditoría y registro de eventos de autenticación
         Event::listen(Login::class, function (Login $event): void {
             AuditLog::record(

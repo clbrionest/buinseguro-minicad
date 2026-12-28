@@ -7,7 +7,7 @@
                 <span class="w-8 h-8 rounded-lg bg-brand-cobalt text-brand-lime inline-flex items-center justify-center text-sm shadow-xs">
                     <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
                 </span>
-                <span>Historial de Procedimientos</span>
+                <span>Explorador e Historial de Procedimientos</span>
             </h1>
             <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
                 <span class="px-2 py-0.5 rounded bg-ui-subtle border border-ui-border text-ui-fg font-mono font-bold">
@@ -45,19 +45,34 @@
                 </button>
             </div>
 
-            <div class="relative w-full sm:w-56">
-                <input type="text"
-                       wire:model.live.debounce.300ms="search"
-                       placeholder="Buscar #folio, calle, origen..."
-                       class="w-full text-xs rounded-lg border-ui-border bg-ui-subtle text-ui-fg pl-8 pr-3 py-2 focus:ring-brand-cobalt">
-                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-ui-muted text-xs" aria-hidden="true"></i>
-            </div>
+            @if($canExport)
+                <a href="{{ $this->filteredPrintUrl }}"
+                   target="_blank"
+                   class="bg-brand-lime hover:bg-brand-lime-mid text-brand-black text-xs font-extrabold py-2 px-3 rounded-lg shadow-xs inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                    <span>Informe PDF</span>
+                </a>
+                <button type="button"
+                        wire:click="exportToExcel"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-lg shadow-xs inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+                    <span>Excel</span>
+                </button>
+            @endif
         </div>
     </div>
 
-    {{-- Barra de Filtros --}}
+    {{-- Buscador Profundo + Barra de Filtros estilo Excel --}}
     <div class="bg-ui-card border border-ui-border rounded-xl p-4 shadow-xs space-y-3">
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-ui-muted text-xs" aria-hidden="true"></i>
+            <input type="text"
+                   wire:model.live.debounce.300ms="search"
+                   placeholder="Búsqueda profunda: patente (ej: ABCD12), RUT, nombre, teléfono, dirección, texto en bitácora o metadatos..."
+                   class="w-full text-xs rounded-lg border-ui-border bg-ui-subtle text-ui-fg pl-9 pr-3 py-2.5 font-medium focus:ring-brand-cobalt">
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2.5">
             <div>
                 <label class="block text-[10px] font-bold uppercase text-ui-muted mb-1">Desde</label>
                 <input type="date" wire:model.live="startDate" class="w-full rounded-lg border-ui-border bg-ui-subtle text-ui-fg text-xs py-1.5">
@@ -111,6 +126,24 @@
                     <option value="">Todos</option>
                     @foreach($devices as $d)
                         <option value="{{ $d->id }}">{{ $d->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-ui-muted mb-1">Derivación</label>
+                <select wire:model.live="derivedTo" class="w-full rounded-lg border-ui-border bg-ui-subtle text-ui-fg text-xs py-1.5 font-semibold">
+                    <option value="">Todas</option>
+                    @foreach($resolutionOptions as $opt)
+                        <option value="{{ $opt }}">{{ $opt }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-ui-muted mb-1">Resolución</label>
+                <select wire:model.live="closureResolution" class="w-full rounded-lg border-ui-border bg-ui-subtle text-ui-fg text-xs py-1.5 font-semibold">
+                    <option value="">Todas</option>
+                    @foreach($resolutionOptions as $opt)
+                        <option value="{{ $opt }}">{{ $opt }}</option>
                     @endforeach
                 </select>
             </div>
@@ -171,6 +204,12 @@
                             <td class="py-3 px-4">
                                 <div class="font-bold text-ui-fg">{{ $proc->sector->name ?? 'N/A' }}</div>
                                 <div class="text-[11px] text-ui-muted truncate max-w-xs" title="{{ $proc->exact_address }}">{{ $proc->exact_address }}</div>
+                                @if(isset($matchSnippets[$proc->id]))
+                                    <div class="mt-1 text-[11px] bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/50 rounded px-2 py-0.5">
+                                        <span class="font-black">{{ $matchSnippets[$proc->id]['source'] }}:</span>
+                                        {{ $matchSnippets[$proc->id]['snippet'] }}
+                                    </div>
+                                @endif
                             </td>
                             <td class="py-3 px-4 font-semibold text-ui-fg">
                                 {{ $proc->procedureType->name ?? 'N/A' }}
