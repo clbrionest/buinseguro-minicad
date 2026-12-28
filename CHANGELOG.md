@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.18.0] - 2026-12-28 — `PR #45`
+**Feat/reportes operador basico**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[reportes-operador-basico]** PR #45 (feat/reportes-operador-basico): Feat/reportes operador basico
+
 ## [v1.17.0] - 2026-12-24 — `PR #42`
 **Feat/patrullaje preventivo automatico**
 
