@@ -132,6 +132,14 @@
                     </div>
                 </div>
 
+                <div class="pt-2 border-t border-ui-border">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-ui-fg cursor-pointer">
+                        <input type="checkbox" wire:model.live="onlyHighRelevance" class="rounded border-ui-border text-amber-600 focus:ring-amber-500">
+                        <i class="fa-solid fa-star text-amber-500 text-[11px]" aria-hidden="true"></i>
+                        <span>Solo Alta Relevancia</span>
+                    </label>
+                </div>
+
                 <div class="pt-2 border-t border-ui-border grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[10px] font-bold uppercase text-ui-muted mb-0.5">Foco ≥ casos</label>

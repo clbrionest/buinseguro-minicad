@@ -1263,4 +1263,38 @@ class ShowProcedure extends Component
             'inspectors' => $inspectors,
         ])->layout('layouts.app');
     }
+
+    public function toggleHighRelevance(?string $reason = null): void
+    {
+        $user = auth()->user();
+        abort_unless($user && $user->hasAnyRole(['Administrador', 'Supervisor', 'Operador']), 403);
+
+        $newState = ! (bool) $this->procedure->is_high_relevance;
+        $cleanReason = $newState ? (trim((string) $reason) ?: $this->procedure->high_relevance_reason) : null;
+
+        $this->procedure->update([
+            'is_high_relevance' => $newState,
+            'high_relevance_reason' => $cleanReason,
+        ]);
+
+        ProcedureLog::create([
+            'procedure_id' => $this->procedure->id,
+            'user_id' => $user->id,
+            'action_type' => $newState ? 'Alta Relevancia' : 'Actualización de Relevancia',
+            'description' => $newState
+                ? 'Procedimiento marcado como de Alta Relevancia.'.($cleanReason ? " Motivo: {$cleanReason}" : '')
+                : 'Se removió la marca de Alta Relevancia del procedimiento.',
+        ]);
+
+        AuditLog::record(
+            'procedure.high_relevance_toggled',
+            'Procedimientos',
+            ($newState ? 'Marcado' : 'Desmarcado')." como Alta Relevancia el Caso Folio #{$this->procedure->id}.",
+            $this->procedure,
+            ['is_high_relevance' => $newState, 'reason' => $cleanReason]
+        );
+
+        $this->procedure->refresh();
+        session()->flash('message', $newState ? 'Procedimiento marcado como de Alta Relevancia.' : 'Marca de Alta Relevancia removida.');
+    }
 }

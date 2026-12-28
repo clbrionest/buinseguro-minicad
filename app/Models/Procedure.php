@@ -33,6 +33,8 @@ class Procedure extends Model
         'latitude',
         'longitude',
         'is_preventive',
+        'is_high_relevance',
+        'high_relevance_reason',
         'patrol_assignment_id',
         'parent_id', // <-- Nuevo campo para vincular casos
         'call_id', // <-- Nuevo campo para vincular con la llamada de Asterisk
@@ -45,6 +47,7 @@ class Procedure extends Model
         'arrived_at' => 'datetime',
         'closed_at' => 'datetime',
         'is_preventive' => 'boolean',
+        'is_high_relevance' => 'boolean',
         'metadata' => 'array',
     ];
 

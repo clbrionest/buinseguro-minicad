@@ -20,6 +20,8 @@ class ActiveProcedures extends Component
 
     public $filterSector = '';
 
+    public bool $onlyHighRelevance = false;
+
     public function toggleStatusFilter($status)
     {
         $this->filterStatus = ($this->filterStatus === $status) ? '' : $status;
@@ -118,6 +120,10 @@ class ActiveProcedures extends Component
 
         if ($this->filterSector) {
             $baseQuery->where('sector_id', $this->filterSector);
+        }
+
+        if ($this->onlyHighRelevance) {
+            $baseQuery->where('is_high_relevance', true);
         }
 
         if (trim($this->search) !== '') {

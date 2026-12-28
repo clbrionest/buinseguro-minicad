@@ -30,6 +30,8 @@ class GeospatialAnalysis extends Component
 
     public string $dayGroup = ''; // '' | weekdays | weekend
 
+    public bool $onlyHighRelevance = false;
+
     // Parámetros de detección de Focos Críticos (Hotspots)
     public int $hotspotThreshold = 3;
 
@@ -96,6 +98,7 @@ class GeospatialAnalysis extends Component
         $this->device_id = '';
         $this->timeSlot = '';
         $this->dayGroup = '';
+        $this->onlyHighRelevance = false;
         $this->hotspotThreshold = 3;
         $this->hotspotRadiusMeters = 150;
         $this->applyDatePreset('30d');
@@ -196,6 +199,7 @@ class GeospatialAnalysis extends Component
             ->when($this->procedure_type_id, fn ($q) => $q->where('procedure_type_id', $this->procedure_type_id))
             ->when($this->status_filter, fn ($q) => $q->where('status', $this->status_filter))
             ->when($this->device_id, fn ($q) => $q->where('device_id', $this->device_id))
+            ->when($this->onlyHighRelevance, fn ($q) => $q->where('is_high_relevance', true))
             ->orderBy('created_at', 'asc')
             ->get(['id', 'latitude', 'longitude', 'created_at', 'sector_id', 'procedure_type_id', 'status', 'exact_address']);
 

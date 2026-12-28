@@ -300,9 +300,16 @@
                     </select>
                 </div>
 
-                @if($search || $filterStatus || $filterSector)
+                <button type="button"
+                        wire:click="$toggle('onlyHighRelevance')"
+                        class="text-xs font-bold px-2.5 py-1.5 rounded-lg border transition inline-flex items-center gap-1 {{ $onlyHighRelevance ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-black/25 text-brand-white border-white/20 hover:bg-white/10' }}">
+                    <i class="fa-{{ $onlyHighRelevance ? 'solid' : 'regular' }} fa-star text-[11px]" aria-hidden="true"></i>
+                    <span>Alta Relevancia</span>
+                </button>
+
+                @if($search || $filterStatus || $filterSector || $onlyHighRelevance)
                     <button type="button"
-                            wire:click="$set('search', ''); $set('filterStatus', ''); $set('filterSector', '')"
+                            wire:click="$set('search', ''); $set('filterStatus', ''); $set('filterSector', ''); $set('onlyHighRelevance', false)"
                             class="text-xs bg-priority-critical hover:opacity-90 text-brand-white font-bold px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">
                         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                         <span>Limpiar filtros</span>
@@ -336,6 +343,12 @@
                         <tr class="hover:bg-ui-subtle/70 transition">
                             <td class="py-3.5 px-4 text-left whitespace-nowrap">
                                 <span class="font-extrabold font-mono cad-tabular text-brand-cobalt dark:text-brand-cobalt-light text-sm">#{{ $procedure->id }}</span>
+                                @if($procedure->is_high_relevance)
+                                    <span class="inline-flex items-center gap-0.5 ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black" title="{{ $procedure->high_relevance_reason ?: 'Alta Relevancia' }}">
+                                        <i class="fa-solid fa-star text-amber-500 text-[9px]" aria-hidden="true"></i>
+                                        <span>Relevante</span>
+                                    </span>
+                                @endif
                                 <div class="text-xs font-mono cad-tabular font-semibold text-ui-muted">{{ $procedure->created_at->format('H:i') }} hrs</div>
                                 @if($isStale)
                                     <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">

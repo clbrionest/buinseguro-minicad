@@ -66,8 +66,8 @@
                                 @error('origin_id') <span class="text-red-500 text-xs block mt-1">Seleccione el origen.</span> @enderror
                             </div>
 
-                            <!-- Preventivo -->
-                            <div class="mt-4 pt-3 border-t border-slate-200">
+                            <!-- Preventivo y Alta Relevancia -->
+                            <div class="mt-4 pt-3 border-t border-slate-200 space-y-2.5">
                                 <label class="inline-flex items-center cursor-pointer">
                                     <input type="checkbox"
                                         wire:model.live="is_preventive"
@@ -76,6 +76,25 @@
                                         Patrullaje Preventivo (Sin informante)
                                     </span>
                                 </label>
+
+                                <div>
+                                    <label class="inline-flex items-center cursor-pointer">
+                                        <input type="checkbox"
+                                            wire:model.live="is_high_relevance"
+                                            class="rounded border-slate-300 text-amber-600 shadow-sm focus:ring-amber-500">
+                                        <span class="ml-2 text-xs font-bold text-amber-800 inline-flex items-center gap-1">
+                                            <i class="fa-solid fa-star text-amber-500" aria-hidden="true"></i>
+                                            <span>Marcar como Alta Relevancia</span>
+                                        </span>
+                                    </label>
+                                    @if($is_high_relevance)
+                                        <input type="text"
+                                               wire:model="high_relevance_reason"
+                                               maxlength="255"
+                                               placeholder="Motivo breve (opcional)..."
+                                               class="mt-1.5 w-full text-xs rounded-lg border-amber-300 bg-amber-50/60 focus:ring-amber-500 focus:border-amber-500">
+                                    @endif
+                                </div>
                             </div>
                         </div>
 

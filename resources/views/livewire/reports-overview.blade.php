@@ -101,7 +101,7 @@
                         <option value="Cerrado">Cerrado</option>
                     </select>
                 </div>
-                @if($sector_id || $procedure_type_id || $device_id || $status_filter || $user_id)
+                @if($sector_id || $procedure_type_id || $device_id || $status_filter || $user_id || $onlyHighRelevance)
                     <button type="button"
                             wire:click="clearFilters"
                             title="Limpiar filtros"
@@ -110,6 +110,13 @@
                     </button>
                 @endif
             </div>
+        </div>
+        <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" wire:model.live="onlyHighRelevance" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                <i class="fa-solid fa-star text-amber-500 text-[11px]" aria-hidden="true"></i>
+                <span>Solo procedimientos de Alta Relevancia</span>
+            </label>
         </div>
     </div>
 

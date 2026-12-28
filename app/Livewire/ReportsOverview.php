@@ -34,6 +34,8 @@ class ReportsOverview extends Component
 
     public $user_id = '';
 
+    public bool $onlyHighRelevance = false;
+
     public string $activePreset = '30d';
 
     // Catálogos para los selects
@@ -111,6 +113,7 @@ class ReportsOverview extends Component
         $this->status_filter = '';
         $this->device_id = '';
         $this->user_id = '';
+        $this->onlyHighRelevance = false;
         $this->applyDatePreset('30d');
     }
 
@@ -134,6 +137,7 @@ class ReportsOverview extends Component
                 'device_id' => $this->device_id ?: null,
                 'status' => $this->status_filter ?: null,
                 'user_id' => $this->user_id ?: null,
+                'only_high_relevance' => $this->onlyHighRelevance,
             ]
         );
 
@@ -144,7 +148,8 @@ class ReportsOverview extends Component
             $this->procedure_type_id,
             $this->device_id,
             $this->status_filter,
-            $this->user_id
+            $this->user_id,
+            $this->onlyHighRelevance
         ), $fileName);
     }
 
@@ -158,6 +163,7 @@ class ReportsOverview extends Component
             'device_id' => $this->device_id ?: null,
             'status' => $this->status_filter ?: null,
             'user_id' => $this->user_id ?: null,
+            'only_high_relevance' => $this->onlyHighRelevance ? 1 : null,
         ], fn ($v) => ! is_null($v) && $v !== ''));
     }
 
@@ -189,6 +195,10 @@ class ReportsOverview extends Component
             $query->where('user_id', $this->user_id);
         }
 
+        if ($this->onlyHighRelevance) {
+            $query->where('is_high_relevance', true);
+        }
+
         $coordinates = $query->get(['latitude', 'longitude'])->map(fn ($item) => [
             'lat' => (float) $item->latitude,
             'lng' => (float) $item->longitude,
@@ -212,6 +222,7 @@ class ReportsOverview extends Component
         $statusFilter = $filters['status'] ?? null;
         $deviceId = $filters['device_id'] ?? null;
         $userId = $filters['user_id'] ?? null;
+        $onlyHighRelevance = (bool) ($filters['only_high_relevance'] ?? false);
 
         $baseQuery = Procedure::query()
             ->when($startDate, fn ($q) => $q->whereDate('procedures.created_at', '>=', $startDate))
@@ -220,7 +231,8 @@ class ReportsOverview extends Component
             ->when($typeId, fn ($q) => $q->where('procedures.procedure_type_id', $typeId))
             ->when($statusFilter, fn ($q) => $q->where('procedures.status', $statusFilter))
             ->when($deviceId, fn ($q) => $q->where('procedures.device_id', $deviceId))
-            ->when($userId, fn ($q) => $q->where('procedures.user_id', $userId));
+            ->when($userId, fn ($q) => $q->where('procedures.user_id', $userId))
+            ->when($onlyHighRelevance, fn ($q) => $q->where('procedures.is_high_relevance', true));
 
         $totalCases = (clone $baseQuery)->count();
         $closedCases = (clone $baseQuery)->where('procedures.status', 'Cerrado')->count();
@@ -243,6 +255,7 @@ class ReportsOverview extends Component
                 ->when($statusFilter, fn ($q) => $q->where('procedures.status', $statusFilter))
                 ->when($deviceId, fn ($q) => $q->where('procedures.device_id', $deviceId))
                 ->when($userId, fn ($q) => $q->where('procedures.user_id', $userId))
+                ->when($onlyHighRelevance, fn ($q) => $q->where('procedures.is_high_relevance', true))
                 ->count();
 
             if ($previousPeriodCases > 0) {
@@ -415,6 +428,7 @@ class ReportsOverview extends Component
             'status' => $this->status_filter,
             'device_id' => $this->device_id,
             'user_id' => $this->user_id,
+            'only_high_relevance' => $this->onlyHighRelevance,
         ]);
 
         // Sincronizar los 4 gráficos Chart.js en vivo tras cualquier cambio de filtro
@@ -433,6 +447,7 @@ class ReportsOverview extends Component
             ->when($this->status_filter, fn ($q) => $q->where('procedures.status', $this->status_filter))
             ->when($this->device_id, fn ($q) => $q->where('procedures.device_id', $this->device_id))
             ->when($this->user_id, fn ($q) => $q->where('procedures.user_id', $this->user_id))
+            ->when($this->onlyHighRelevance, fn ($q) => $q->where('procedures.is_high_relevance', true))
             ->orderBy('procedures.created_at', 'desc')
             ->paginate(15);
 

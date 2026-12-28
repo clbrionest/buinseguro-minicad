@@ -199,6 +199,7 @@ Route::middleware(['auth'])->group(function () {
                 'device_id' => $request->query('device_id'),
                 'status' => $request->query('status'),
                 'user_id' => $request->query('user_id'),
+                'only_high_relevance' => $request->boolean('only_high_relevance'),
             ]);
 
             AuditLog::record(

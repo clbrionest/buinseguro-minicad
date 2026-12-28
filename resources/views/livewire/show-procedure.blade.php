@@ -10,6 +10,12 @@
             <div>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-extrabold font-mono cad-tabular bg-brand-lime text-brand-black px-2.5 py-0.5 rounded">FOLIO #{{ $procedure->id }}</span>
+                    @if($procedure->is_high_relevance)
+                        <span class="inline-flex items-center gap-1 text-[11px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded shadow-xs" title="{{ $procedure->high_relevance_reason ?: 'Caso de Alta Relevancia' }}">
+                            <i class="fa-solid fa-star text-[10px]" aria-hidden="true"></i>
+                            <span>ALTA RELEVANCIA</span>
+                        </span>
+                    @endif
                     <span class="text-xs font-mono cad-tabular font-bold text-brand-cobalt-light">{{ $procedure->created_at->format('d/m/Y H:i:s') }}</span>
                     <x-cad.procedure-status :status="$procedure->status" class="bg-white/15! text-white! border-white/25!" />
                     @if($procedure->derived_to)
@@ -33,6 +39,14 @@
 
         @php $sla = $procedure->sla_traffic_light; @endphp
         <div class="flex flex-wrap items-center gap-2.5">
+            @hasanyrole('Administrador|Supervisor|Operador')
+                <button type="button"
+                        wire:click="toggleHighRelevance"
+                        class="text-xs font-extrabold py-2 px-3 rounded-lg border shadow-xs inline-flex items-center gap-1.5 transition {{ $procedure->is_high_relevance ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-300' : 'bg-white/10 hover:bg-white/20 text-white border-white/20' }}">
+                    <i class="fa-{{ $procedure->is_high_relevance ? 'solid' : 'regular' }} fa-star" aria-hidden="true"></i>
+                    <span>{{ $procedure->is_high_relevance ? 'Alta Relevancia' : 'Marcar Relevante' }}</span>
+                </button>
+            @endhasanyrole
             <x-cad.priority-badge :sla="$sla" class="bg-black/25! text-white! border-white/20!" />
             <a href="{{ route('procedures.print', $procedure->id) }}" target="_blank" class="bg-brand-lime hover:bg-brand-lime-mid text-brand-black text-xs font-extrabold py-2 px-3.5 rounded-lg shadow-xs inline-flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-print" aria-hidden="true"></i>
