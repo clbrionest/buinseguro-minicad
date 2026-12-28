@@ -239,6 +239,14 @@ new class extends Component
                                     <div class="text-[10px] text-ui-muted">Mapa de calor, focos y línea de tiempo</div>
                                 </div>
                             </a>
+                            <a href="{{ route('reports.scheduled') }}"
+                               class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold {{ request()->routeIs('reports.scheduled*') ? 'bg-brand-cobalt/10 text-brand-cobalt dark:bg-brand-cobalt-mid/20 dark:text-brand-cobalt-light' : 'text-ui-fg hover:bg-ui-subtle' }}">
+                                <i class="fa-solid fa-calendar-check w-4 text-center text-brand-cobalt dark:text-brand-cobalt-mid" aria-hidden="true"></i>
+                                <div>
+                                    <div class="font-bold">Reportes Programados</div>
+                                    <div class="text-[10px] text-ui-muted">Plantillas y envíos automáticos</div>
+                                </div>
+                            </a>
                             <a href="{{ route('audit.logs') }}"
                                class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold {{ request()->routeIs('audit.logs') ? 'bg-brand-cobalt/10 text-brand-cobalt dark:bg-brand-cobalt-mid/20 dark:text-brand-cobalt-light' : 'text-ui-fg hover:bg-ui-subtle' }}">
                                 <i class="fa-solid fa-shield-halved w-4 text-center text-state-progress" aria-hidden="true"></i>
@@ -491,6 +499,9 @@ new class extends Component
             </a>
             <a href="{{ route('reports.geospatial') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold {{ request()->routeIs('reports.geospatial') ? 'bg-brand-lime text-brand-black' : 'text-brand-white hover:bg-white/10' }}">
                 <i class="fa-solid fa-earth-americas w-4 text-center" aria-hidden="true"></i> Análisis Territorial
+            </a>
+            <a href="{{ route('reports.scheduled') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold {{ request()->routeIs('reports.scheduled*') ? 'bg-brand-lime text-brand-black' : 'text-brand-white hover:bg-white/10' }}">
+                <i class="fa-solid fa-calendar-check w-4 text-center" aria-hidden="true"></i> Reportes Programados
             </a>
             @endhasanyrole
             @role('Administrador')

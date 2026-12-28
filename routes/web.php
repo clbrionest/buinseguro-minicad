@@ -13,6 +13,7 @@ use App\Livewire\ManageOperationalEvents;
 use App\Livewire\ManageOperatorShifts;
 use App\Livewire\ManagePatrols;
 use App\Livewire\ManagePreventivePatrols;
+use App\Livewire\ManageScheduledReports;
 use App\Livewire\ManageUsers;
 use App\Livewire\OperatorReports;
 use App\Livewire\ProceduresHistory;
@@ -24,6 +25,7 @@ use App\Models\AuditLog;
 use App\Models\OperatorShift;
 use App\Models\PreventivePatrol;
 use App\Models\Procedure;
+use App\Models\ScheduledReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -190,6 +192,13 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:Administrador|Supervisor'])->group(function () {
         Route::get('/analisis-territorial', GeospatialAnalysis::class)
             ->name('reports.geospatial');
+
+        Route::get('/reportes/programados', ManageScheduledReports::class)
+            ->name('reports.scheduled');
+
+        Route::get('/reportes/programados/{scheduledReport}/vista', function (ScheduledReport $scheduledReport) {
+            return view('reports.scheduled-preview', $scheduledReport->compileReportData());
+        })->name('reports.scheduled.preview');
 
         Route::get('/reportes/ejecutivo', function (Request $request) {
             $startDate = (string) $request->query('start_date', now()->subDays(29)->format('Y-m-d'));
