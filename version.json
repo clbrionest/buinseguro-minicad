@@ -1,9 +1,25 @@
 {
-    "version": "1.19.0",
+    "version": "1.20.0",
     "released_at": "2026-12-28",
     "branch": "main",
-    "last_commit": "4dfc43d",
+    "last_commit": "9658c11",
     "releases": [
+        {
+            "version": "1.20.0",
+            "date": "2026-12-28",
+            "type": "minor",
+            "title": "Feat(buscador): indice consolidado",
+            "pr_refs": [
+                "PR #47"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "buscador-global-avanzado",
+                    "description": "PR #47 (feat/buscador-global-avanzado): feat(buscador): indice consolidado"
+                }
+            ]
+        },
         {
             "version": "1.19.0",
             "date": "2026-12-28",

@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.20.0] - 2026-12-28 — `PR #47`
+**Feat(buscador): indice consolidado**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[buscador-global-avanzado]** PR #47 (feat/buscador-global-avanzado): feat(buscador): indice consolidado
+
 ## [v1.19.0] - 2026-12-28 — `PR #46`
 **Feat(reportes): constructor y programador de reportes con envio automatico**
 
