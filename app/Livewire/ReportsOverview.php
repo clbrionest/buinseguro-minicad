@@ -49,15 +49,23 @@ class ReportsOverview extends Component
 
     public function mount(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(['Administrador', 'Supervisor']), 403);
+        $user = auth()->user();
+        abort_unless($user && $user->hasAnyRole(['Administrador', 'Supervisor', 'Operador']), 403);
 
         $this->startDate = Carbon::now()->subDays(30)->format('Y-m-d');
         $this->endDate = Carbon::now()->format('Y-m-d');
 
-        $this->sectors = Sector::orderBy('name')->get();
+        $this->sectors = $this->isFullReportAccess()
+            ? Sector::orderBy('name')->get()
+            : $user->sectors()->orderBy('name')->get();
         $this->procedureTypes = ProcedureType::orderBy('name')->get();
         $this->devices = Device::orderBy('name')->get();
-        $this->operators = User::orderBy('name')->get();
+        $this->operators = $this->isFullReportAccess() ? User::orderBy('name')->get() : collect();
+    }
+
+    public function isFullReportAccess(): bool
+    {
+        return (bool) auth()->user()?->hasAnyRole(['Administrador', 'Supervisor']);
     }
 
     public function updating($field): void
@@ -169,6 +177,10 @@ class ReportsOverview extends Component
 
     public function updateMap(): void
     {
+        if (! $this->isFullReportAccess()) {
+            return;
+        }
+
         $query = Procedure::whereNotNull('latitude')->whereNotNull('longitude');
 
         if ($this->startDate && $this->endDate) {
@@ -223,8 +235,10 @@ class ReportsOverview extends Component
         $deviceId = $filters['device_id'] ?? null;
         $userId = $filters['user_id'] ?? null;
         $onlyHighRelevance = (bool) ($filters['only_high_relevance'] ?? false);
+        $allowedSectorIds = $filters['allowed_sector_ids'] ?? null;
 
         $baseQuery = Procedure::query()
+            ->when(is_array($allowedSectorIds), fn ($q) => $q->whereIn('procedures.sector_id', ! empty($allowedSectorIds) ? $allowedSectorIds : [-1]))
             ->when($startDate, fn ($q) => $q->whereDate('procedures.created_at', '>=', $startDate))
             ->when($endDate, fn ($q) => $q->whereDate('procedures.created_at', '<=', $endDate))
             ->when($sectorId, fn ($q) => $q->where('procedures.sector_id', $sectorId))
@@ -248,6 +262,7 @@ class ReportsOverview extends Component
             $prevStart = $startCarbon->copy()->subDays($daysSpan)->format('Y-m-d');
 
             $previousPeriodCases = Procedure::query()
+                ->when(is_array($allowedSectorIds), fn ($q) => $q->whereIn('procedures.sector_id', ! empty($allowedSectorIds) ? $allowedSectorIds : [-1]))
                 ->whereDate('procedures.created_at', '>=', $prevStart)
                 ->whereDate('procedures.created_at', '<=', $prevEnd)
                 ->when($sectorId, fn ($q) => $q->where('procedures.sector_id', $sectorId))
@@ -420,6 +435,11 @@ class ReportsOverview extends Component
 
     public function render()
     {
+        $isFullAccess = $this->isFullReportAccess();
+        $allowedSectorIds = $isFullAccess
+            ? null
+            : auth()->user()->sectors->pluck('id')->all();
+
         $stats = self::compileStatistics([
             'start_date' => $this->startDate,
             'end_date' => $this->endDate,
@@ -427,8 +447,9 @@ class ReportsOverview extends Component
             'procedure_type_id' => $this->procedure_type_id,
             'status' => $this->status_filter,
             'device_id' => $this->device_id,
-            'user_id' => $this->user_id,
+            'user_id' => $isFullAccess ? $this->user_id : null,
             'only_high_relevance' => $this->onlyHighRelevance,
+            'allowed_sector_ids' => $allowedSectorIds,
         ]);
 
         // Sincronizar los 4 gráficos Chart.js en vivo tras cualquier cambio de filtro
@@ -439,19 +460,22 @@ class ReportsOverview extends Component
             'daily' => ['labels' => $stats['dailyLabels'], 'values' => $stats['dailyValues']],
         ]);
 
-        $procedures = Procedure::with(['sector', 'procedureType', 'device', 'user'])
-            ->when($this->startDate, fn ($q) => $q->whereDate('procedures.created_at', '>=', $this->startDate))
-            ->when($this->endDate, fn ($q) => $q->whereDate('procedures.created_at', '<=', $this->endDate))
-            ->when($this->sector_id, fn ($q) => $q->where('procedures.sector_id', $this->sector_id))
-            ->when($this->procedure_type_id, fn ($q) => $q->where('procedures.procedure_type_id', $this->procedure_type_id))
-            ->when($this->status_filter, fn ($q) => $q->where('procedures.status', $this->status_filter))
-            ->when($this->device_id, fn ($q) => $q->where('procedures.device_id', $this->device_id))
-            ->when($this->user_id, fn ($q) => $q->where('procedures.user_id', $this->user_id))
-            ->when($this->onlyHighRelevance, fn ($q) => $q->where('procedures.is_high_relevance', true))
-            ->orderBy('procedures.created_at', 'desc')
-            ->paginate(15);
+        $procedures = $isFullAccess
+            ? Procedure::with(['sector', 'procedureType', 'device', 'user'])
+                ->when($this->startDate, fn ($q) => $q->whereDate('procedures.created_at', '>=', $this->startDate))
+                ->when($this->endDate, fn ($q) => $q->whereDate('procedures.created_at', '<=', $this->endDate))
+                ->when($this->sector_id, fn ($q) => $q->where('procedures.sector_id', $this->sector_id))
+                ->when($this->procedure_type_id, fn ($q) => $q->where('procedures.procedure_type_id', $this->procedure_type_id))
+                ->when($this->status_filter, fn ($q) => $q->where('procedures.status', $this->status_filter))
+                ->when($this->device_id, fn ($q) => $q->where('procedures.device_id', $this->device_id))
+                ->when($this->user_id, fn ($q) => $q->where('procedures.user_id', $this->user_id))
+                ->when($this->onlyHighRelevance, fn ($q) => $q->where('procedures.is_high_relevance', true))
+                ->orderBy('procedures.created_at', 'desc')
+                ->paginate(15)
+            : null;
 
         return view('livewire.reports-overview', array_merge($stats, [
+            'isBasicMode' => ! $isFullAccess,
             'procedures' => $procedures,
             'chartLabels' => json_encode($stats['sectorLabels']),
             'chartValues' => json_encode($stats['sectorValues']),

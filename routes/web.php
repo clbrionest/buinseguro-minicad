@@ -179,15 +179,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/mis-reportes', OperatorReports::class)
             ->name('reports.operator');
 
+        Route::get('/reportes', ReportsOverview::class)
+            ->name('reports.index');
+
         Route::get('/eventos-masivos', ManageOperationalEvents::class)
             ->name('events.manage');
     });
 
     // Gestión de Turnos de Flota, Auditoría y Reportes: Administrador y Supervisor
     Route::middleware(['role:Administrador|Supervisor'])->group(function () {
-        Route::get('/reportes', ReportsOverview::class)
-            ->name('reports.index');
-
         Route::get('/analisis-territorial', GeospatialAnalysis::class)
             ->name('reports.geospatial');
 
