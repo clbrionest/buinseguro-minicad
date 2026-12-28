@@ -1,9 +1,468 @@
 {
-    "version": "1.7.0",
-    "released_at": "2026-11-18",
+    "version": "1.19.0",
+    "released_at": "2026-12-28",
     "branch": "main",
-    "last_commit": "f4cf8b4",
+    "last_commit": "4dfc43d",
     "releases": [
+        {
+            "version": "1.19.0",
+            "date": "2026-12-28",
+            "type": "minor",
+            "title": "Feat(reportes): constructor y programador de reportes con envio automatico",
+            "pr_refs": [
+                "PR #46"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "reportes-programados",
+                    "description": "PR #46 (feat/reportes-programados): feat(reportes): constructor y programador de reportes con envio automatico"
+                }
+            ]
+        },
+        {
+            "version": "1.18.0",
+            "date": "2026-12-28",
+            "type": "minor",
+            "title": "Feat/reportes operador basico",
+            "pr_refs": [
+                "PR #45"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "reportes-operador-basico",
+                    "description": "PR #45 (feat/reportes-operador-basico): Feat/reportes operador basico"
+                }
+            ]
+        },
+        {
+            "version": "1.17.0",
+            "date": "2026-12-24",
+            "type": "minor",
+            "title": "Feat/patrullaje preventivo automatico",
+            "pr_refs": [
+                "PR #42"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "patrullaje-preventivo-automatico",
+                    "description": "PR #42 (feat/patrullaje-preventivo-automatico): Feat/patrullaje preventivo automatico"
+                }
+            ]
+        },
+        {
+            "version": "1.16.1",
+            "date": "2026-12-23",
+            "type": "patch",
+            "title": "Fix(llamadas): aplicar color e icono configurados a las tipificaciones",
+            "pr_refs": [
+                "PR #44"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "color-iconos-tipificacion-llamadas",
+                    "description": "PR #44 (fix/color-iconos-tipificacion-llamadas): fix(llamadas): aplicar color e icono configurados a las tipificaciones"
+                }
+            ]
+        },
+        {
+            "version": "1.16.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Feat(cad): indicador real de conexion WebSocket configurable por entorno",
+            "pr_refs": [
+                "PR #43"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "indicador-conexion-cad",
+                    "description": "PR #43 (feat/indicador-conexion-cad): feat(cad): indicador real de conexion WebSocket configurable por entorno"
+                }
+            ]
+        },
+        {
+            "version": "1.15.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Fix/ corrige error en dirección de paquete DeckGL",
+            "pr_refs": [
+                "PR #41"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "analisis-geoespacial",
+                    "description": "PR #41 (feat/analisis-geoespacial): fix/ corrige error en dirección de paquete DeckGL"
+                }
+            ]
+        },
+        {
+            "version": "1.14.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Modulo de analisis geoespacial v1",
+            "pr_refs": [
+                "PR #40"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "analisis-geoespacial",
+                    "description": "PR #40 (feat/analisis-geoespacial): modulo de analisis geoespacial v1"
+                }
+            ]
+        },
+        {
+            "version": "1.13.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Fix: morphDOM en modal de la vista de inspector",
+            "pr_refs": [
+                "PR #39"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "informe-terreno-inspector",
+                    "description": "PR #39 (feat/informe-terreno-inspector): fix: morphDOM en modal de la vista de inspector"
+                }
+            ]
+        },
+        {
+            "version": "1.12.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Feat: informe inspector terreno + gestion de imagenes",
+            "pr_refs": [
+                "PR #38"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "informe-terreno-inspector",
+                    "description": "PR #38 (feat/informe-terreno-inspector): feat: informe inspector terreno + gestion de imagenes"
+                }
+            ]
+        },
+        {
+            "version": "1.11.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Fix: fase 2 de mejoras + ajuste de fonts",
+            "pr_refs": [
+                "PR #37"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "consola-operador-v2",
+                    "description": "PR #37 (feat/consola-operador-v2): fix: fase 2 de mejoras + ajuste de fonts"
+                }
+            ]
+        },
+        {
+            "version": "1.10.1",
+            "date": "2026-12-23",
+            "type": "patch",
+            "title": "Fix: ci github",
+            "pr_refs": [
+                "PR #36"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "changelog-ci-php84",
+                    "description": "PR #36 (fix/changelog-ci-php84): fix: ci github"
+                }
+            ]
+        },
+        {
+            "version": "1.10.0",
+            "date": "2026-12-23",
+            "type": "minor",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #35"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "estadisticas-v2",
+                    "description": "PR #35 (feat/estadisticas-v2): estadisticas mejoradas - fix de update del panel de estadisticas"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Estadisticas mejoradas - fix de update del panel de estadisticas"
+                }
+            ]
+        },
+        {
+            "version": "1.9.4",
+            "date": "2026-12-19",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #34"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "limite-caracteres-bitacora",
+                    "description": "PR #34 (fix/limite-caracteres-bitacora): fix límite de caracteres en bitacora"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix límite de caracteres en bitacora"
+                }
+            ]
+        },
+        {
+            "version": "1.9.3",
+            "date": "2026-12-11",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #33"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "informe-agrupado-rrhh",
+                    "description": "PR #33 (fix/informe-agrupado-rrhh): fix para reincoporar detalle de procedimientos"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix para reincoporar detalle de procedimientos"
+                }
+            ]
+        },
+        {
+            "version": "1.9.2",
+            "date": "2026-12-11",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #32"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "informe-agrupado-rrhh",
+                    "description": "PR #32 (fix/informe-agrupado-rrhh): fix en detalles de informe agrupado para rrhh"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix en detalles de informe agrupado para rrhh"
+                }
+            ]
+        },
+        {
+            "version": "1.9.1",
+            "date": "2026-12-10",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #31"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "tipificacion-llamadas-plantillas",
+                    "description": "PR #31 (fix/tipificacion-llamadas-plantillas): fix tipificación de llamadas sin descripción"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix en Manage Catalogs, doble declaración de variable"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix tipificación de llamadas sin descripción"
+                }
+            ]
+        },
+        {
+            "version": "1.9.0",
+            "date": "2026-12-10",
+            "type": "minor",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #30"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "informe-corporativo-carta",
+                    "description": "PR #30 (feat/informe-corporativo-carta): infomre para BH operadores telefonicos"
+                },
+                {
+                    "type": "chore",
+                    "scope": "sistema",
+                    "description": "Infomre para BH operadores telefonicos"
+                }
+            ]
+        },
+        {
+            "version": "1.8.0",
+            "date": "2026-11-25",
+            "type": "minor",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #29"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "reapertura-casos",
+                    "description": "PR #29 (feat/reapertura-casos): opcion de que admin y supervisor puedan reabrir un caso"
+                },
+                {
+                    "type": "chore",
+                    "scope": "sistema",
+                    "description": "Opcion de que admin y supervisor puedan reabrir un caso"
+                }
+            ]
+        },
+        {
+            "version": "1.7.5",
+            "date": "2026-11-25",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #28"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "detalles-ux",
+                    "description": "PR #28 (fix/detalles-ux): fix para reporte"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix para reporte"
+                }
+            ]
+        },
+        {
+            "version": "1.7.4",
+            "date": "2026-11-24",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #27"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "detalles-ux",
+                    "description": "PR #27 (fix/detalles-ux): reporte para operadorss, subida multiple de fotos, marac de agua, exp…"
+                },
+                {
+                    "type": "chore",
+                    "scope": "sistema",
+                    "description": "Reporte para operadorss, subida multiple de fotos, marac de agua, exportacion masiva de informes"
+                }
+            ]
+        },
+        {
+            "version": "1.7.3",
+            "date": "2026-11-24",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #26"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "detalles-ux",
+                    "description": "PR #26 (fix/detalles-ux): Fix/detalles ux"
+                },
+                {
+                    "type": "chore",
+                    "scope": "sistema",
+                    "description": "Mejoras modulo de usuarios, email de onboarding"
+                },
+                {
+                    "type": "chore",
+                    "scope": "sistema",
+                    "description": "Mejoras en casos anidado, vista de llamados con tipificacion"
+                }
+            ]
+        },
+        {
+            "version": "1.7.2",
+            "date": "2026-11-24",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #25"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "detalles-ux",
+                    "description": "PR #25 (fix/detalles-ux): fix/bitacora procedimientos"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Fix/bitacora procedimientos"
+                }
+            ]
+        },
+        {
+            "version": "1.7.1",
+            "date": "2026-11-23",
+            "type": "patch",
+            "title": "Actualización Automática desde rama principal",
+            "pr_refs": [
+                "PR #24",
+                "PR #23"
+            ],
+            "changes": [
+                {
+                    "type": "fix",
+                    "scope": "detalles-ux",
+                    "description": "PR #24 (fix/detalles-ux): fix: release anterior con problemas de sincronización"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Merge branch 'main' into fix/detalles-ux"
+                },
+                {
+                    "type": "fix",
+                    "scope": "fix",
+                    "description": "Release anterior con problemas de sincronización"
+                },
+                {
+                    "type": "fix",
+                    "scope": "detalles-ux",
+                    "description": "PR #23 (fix/detalles-ux): pre-release a producción, mejora UX-UI"
+                },
+                {
+                    "type": "fix",
+                    "scope": "sistema",
+                    "description": "Merge branch 'main' into fix/detalles-ux"
+                },
+                {
+                    "type": "chore",
+                    "scope": "sistema",
+                    "description": "Pre-release a producción, mejora UX-UI"
+                }
+            ]
+        },
         {
             "version": "1.7.0",
             "date": "2026-11-18",

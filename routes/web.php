@@ -13,6 +13,7 @@ use App\Livewire\ManageOperationalEvents;
 use App\Livewire\ManageOperatorShifts;
 use App\Livewire\ManagePatrols;
 use App\Livewire\ManagePreventivePatrols;
+use App\Livewire\ManageScheduledReports;
 use App\Livewire\ManageUsers;
 use App\Livewire\OperatorReports;
 use App\Livewire\ProceduresHistory;
@@ -25,6 +26,7 @@ use App\Models\OperatorShift;
 use App\Models\PreventivePatrol;
 use App\Models\Procedure;
 use App\Services\ProcedureSearchIndexService;
+use App\Models\ScheduledReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -248,6 +250,12 @@ Route::middleware(['auth'])->group(function () {
                 'maskSensitive' => $request->boolean('mask_sensitive'),
             ]);
         })->name('reports.procedures.print');
+        Route::get('/reportes/programados', ManageScheduledReports::class)
+            ->name('reports.scheduled');
+
+        Route::get('/reportes/programados/{scheduledReport}/vista', function (ScheduledReport $scheduledReport) {
+            return view('reports.scheduled-preview', $scheduledReport->compileReportData());
+        })->name('reports.scheduled.preview');
 
         Route::get('/reportes/ejecutivo', function (Request $request) {
             $startDate = (string) $request->query('start_date', now()->subDays(29)->format('Y-m-d'));
