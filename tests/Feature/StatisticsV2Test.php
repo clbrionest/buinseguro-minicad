@@ -59,7 +59,11 @@ class StatisticsV2Test extends TestCase
         $supervisor = User::factory()->create();
         $supervisor->assignRole('Supervisor');
 
-        $this->actingAs($operator)->get(route('reports.index'))->assertForbidden();
+        $inspector = User::factory()->create();
+        $inspector->assignRole('Inspector');
+
+        $this->actingAs($inspector)->get(route('reports.index'))->assertForbidden();
+        $this->actingAs($operator)->get(route('reports.index'))->assertOk();
         $this->actingAs($operator)->get(route('reports.executive'))->assertForbidden();
 
         $this->actingAs($supervisor)->get(route('reports.index'))->assertOk();

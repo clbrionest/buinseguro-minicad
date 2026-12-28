@@ -15,6 +15,7 @@ use App\Livewire\ManagePatrols;
 use App\Livewire\ManagePreventivePatrols;
 use App\Livewire\ManageUsers;
 use App\Livewire\OperatorReports;
+use App\Livewire\ProceduresHistory;
 use App\Livewire\ReportsOverview;
 use App\Livewire\ShowPreventivePatrol;
 use App\Livewire\ShowProcedure;
@@ -172,8 +173,14 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/reportes/llamadas', CallsReport::class)
             ->name('reports.calls');
 
+        Route::get('/reportes/procedimientos', ProceduresHistory::class)
+            ->name('reports.procedures');
+
         Route::get('/mis-reportes', OperatorReports::class)
             ->name('reports.operator');
+
+        Route::get('/reportes', ReportsOverview::class)
+            ->name('reports.index');
 
         Route::get('/eventos-masivos', ManageOperationalEvents::class)
             ->name('events.manage');
@@ -181,9 +188,6 @@ Route::middleware(['auth'])->group(function () {
 
     // Gestión de Turnos de Flota, Auditoría y Reportes: Administrador y Supervisor
     Route::middleware(['role:Administrador|Supervisor'])->group(function () {
-        Route::get('/reportes', ReportsOverview::class)
-            ->name('reports.index');
-
         Route::get('/analisis-territorial', GeospatialAnalysis::class)
             ->name('reports.geospatial');
 
@@ -199,6 +203,7 @@ Route::middleware(['auth'])->group(function () {
                 'device_id' => $request->query('device_id'),
                 'status' => $request->query('status'),
                 'user_id' => $request->query('user_id'),
+                'only_high_relevance' => $request->boolean('only_high_relevance'),
             ]);
 
             AuditLog::record(

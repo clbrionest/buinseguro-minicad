@@ -26,19 +26,21 @@
                 @endforeach
             </div>
 
-            <a href="{{ $this->executivePdfUrl }}"
-               target="_blank"
-               class="bg-brand-lime hover:bg-brand-lime-mid text-brand-black text-xs font-extrabold py-2 px-3.5 rounded-lg shadow-xs inline-flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
-                <span>Resumen PDF</span>
-            </a>
+            @unless($isBasicMode)
+                <a href="{{ $this->executivePdfUrl }}"
+                   target="_blank"
+                   class="bg-brand-lime hover:bg-brand-lime-mid text-brand-black text-xs font-extrabold py-2 px-3.5 rounded-lg shadow-xs inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                    <span>Resumen PDF</span>
+                </a>
 
-            <button type="button"
-                    wire:click="exportToExcel"
-                    class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3.5 rounded-lg shadow-xs inline-flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
-                <span>Exportar Excel</span>
-            </button>
+                <button type="button"
+                        wire:click="exportToExcel"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3.5 rounded-lg shadow-xs inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+                    <span>Exportar Excel</span>
+                </button>
+            @endunless
         </div>
     </div>
 
@@ -62,15 +64,17 @@
                     searchPlaceholder="Buscar sector..."
                 />
             </div>
-            <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Operador</label>
-                <x-searchable-select
-                    wire:model.live="user_id"
-                    :options="$operators"
-                    placeholder="Todos"
-                    searchPlaceholder="Buscar operador..."
-                />
-            </div>
+            @unless($isBasicMode)
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Operador</label>
+                    <x-searchable-select
+                        wire:model.live="user_id"
+                        :options="$operators"
+                        placeholder="Todos"
+                        searchPlaceholder="Buscar operador..."
+                    />
+                </div>
+            @endunless
             <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tipo</label>
                 <x-searchable-select
@@ -101,7 +105,7 @@
                         <option value="Cerrado">Cerrado</option>
                     </select>
                 </div>
-                @if($sector_id || $procedure_type_id || $device_id || $status_filter || $user_id)
+                @if($sector_id || $procedure_type_id || $device_id || $status_filter || $user_id || $onlyHighRelevance)
                     <button type="button"
                             wire:click="clearFilters"
                             title="Limpiar filtros"
@@ -110,6 +114,13 @@
                     </button>
                 @endif
             </div>
+        </div>
+        <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" wire:model.live="onlyHighRelevance" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                <i class="fa-solid fa-star text-amber-500 text-[11px]" aria-hidden="true"></i>
+                <span>Solo procedimientos de Alta Relevancia</span>
+            </label>
         </div>
     </div>
 
@@ -186,12 +197,15 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-5 lg:col-span-2">
-            <h3 class="text-sm font-bold text-slate-800 mb-3">Mapa de Calor Territorial</h3>
-            <div id="heatmap-canvas" class="w-full h-72 rounded-lg border border-slate-200"></div>
-        </div>
+        @unless($isBasicMode)
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-5 lg:col-span-2">
+                <h3 class="text-sm font-bold text-slate-800 mb-3">Mapa de Calor Territorial</h3>
+                <div id="heatmap-canvas" class="w-full h-72 rounded-lg border border-slate-200"></div>
+            </div>
+        @endunless
     </div>
 
+    @unless($isBasicMode)
     {{-- Derivaciones, Resoluciones y Rankings --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {{-- Derivaciones y Resoluciones --}}
@@ -354,6 +368,7 @@
             {{ $procedures->links() }}
         </div>
     </div>
+    @endunless
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

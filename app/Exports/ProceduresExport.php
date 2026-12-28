@@ -26,6 +26,8 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
 
     public $user_id;
 
+    public bool $onlyHighRelevance = false;
+
     public function __construct(
         $startDate,
         $endDate,
@@ -33,7 +35,8 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
         $procedure_type_id = null,
         $device_id = null,
         $status_filter = null,
-        $user_id = null
+        $user_id = null,
+        bool $onlyHighRelevance = false
     ) {
         $this->startDate = $startDate;
         $this->endDate = $endDate;
@@ -42,6 +45,7 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
         $this->device_id = $device_id;
         $this->status_filter = $status_filter;
         $this->user_id = $user_id;
+        $this->onlyHighRelevance = $onlyHighRelevance;
     }
 
     public function query()
@@ -56,6 +60,7 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
             ->when($this->device_id, fn ($q) => $q->where('procedures.device_id', $this->device_id))
             ->when($this->status_filter, fn ($q) => $q->where('procedures.status', $this->status_filter))
             ->when($this->user_id, fn ($q) => $q->where('procedures.user_id', $this->user_id))
+            ->when($this->onlyHighRelevance, fn ($q) => $q->where('procedures.is_high_relevance', true))
             ->orderBy('procedures.created_at', 'desc');
     }
 
@@ -76,6 +81,7 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
             'Móvil Asignado',
             'Tripulación (Inspectores)',
             'Estado Final',
+            'Alta Relevancia',
             'Derivado a Organismo',
             'Resolución de Cierre',
             'SLA Despacho (min)',
@@ -118,6 +124,7 @@ class ProceduresExport implements FromQuery, WithHeadings, WithMapping
             $procedure->device->name ?? 'Sin asignar',
             $crewText,
             $procedure->status,
+            $procedure->is_high_relevance ? 'Sí' : 'No',
             $procedure->derived_to ?: 'N/A',
             $procedure->closure_resolution ?: 'N/A',
             $procedure->dispatched_at ? $procedure->dispatch_minutes : 'N/A',

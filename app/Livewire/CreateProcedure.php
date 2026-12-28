@@ -50,6 +50,10 @@ class CreateProcedure extends Component
 
     public $is_preventive = false;
 
+    public bool $is_high_relevance = false;
+
+    public string $high_relevance_reason = '';
+
     public $caller_name = '';
 
     public $caller_id_document = '';
@@ -308,6 +312,8 @@ class CreateProcedure extends Component
             'latitude',
             'longitude',
             'is_preventive',
+            'is_high_relevance',
+            'high_relevance_reason',
             'caller_name',
             'caller_id_document',
             'caller_phone',
@@ -385,6 +391,8 @@ class CreateProcedure extends Component
             'latitude' => $this->latitude ?: null,
             'longitude' => $this->longitude ?: null,
             'is_preventive' => $this->is_preventive,
+            'is_high_relevance' => $this->is_high_relevance,
+            'high_relevance_reason' => $this->is_high_relevance ? (trim($this->high_relevance_reason) ?: null) : null,
             'caller_name' => $this->caller_name,
             'caller_id_document' => $this->caller_id_document,
             'caller_phone' => $this->caller_phone,
