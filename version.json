@@ -1,9 +1,25 @@
 {
-    "version": "1.18.0",
+    "version": "1.19.0",
     "released_at": "2026-12-28",
     "branch": "main",
-    "last_commit": "7a8a493",
+    "last_commit": "4dfc43d",
     "releases": [
+        {
+            "version": "1.19.0",
+            "date": "2026-12-28",
+            "type": "minor",
+            "title": "Feat(reportes): constructor y programador de reportes con envio automatico",
+            "pr_refs": [
+                "PR #46"
+            ],
+            "changes": [
+                {
+                    "type": "feat",
+                    "scope": "reportes-programados",
+                    "description": "PR #46 (feat/reportes-programados): feat(reportes): constructor y programador de reportes con envio automatico"
+                }
+            ]
+        },
         {
             "version": "1.18.0",
             "date": "2026-12-28",

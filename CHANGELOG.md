@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan automáticamente en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Semantic Versioning (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [v1.19.0] - 2026-12-28 — `PR #46`
+**Feat(reportes): constructor y programador de reportes con envio automatico**
+
+### ✨ Nuevas Funcionalidades (Features)
+- **[reportes-programados]** PR #46 (feat/reportes-programados): feat(reportes): constructor y programador de reportes con envio automatico
+
 ## [v1.18.0] - 2026-12-28 — `PR #45`
 **Feat/reportes operador basico**
 
