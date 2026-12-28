@@ -322,8 +322,12 @@ new class extends Component
                 </div>
             </div>
 
-            <!-- Right CAD Status Bar: Clock & User Dropdown -->
+            <!-- Right CAD Status Bar: Global Search, Clock & User Dropdown -->
             <div class="hidden sm:flex sm:items-center gap-2 shrink-0">
+                @hasanyrole('Administrador|Supervisor|Operador')
+                    <livewire:global-search-bar />
+                @endhasanyrole
+
                 <!-- Live Digital Clock (Tabular Nums) -->
                 <div class="bg-[#1D1F59]/80 dark:bg-[#10131D] border border-white/15 px-2.5 py-1 rounded-lg flex items-center gap-1.5" title="Hora Oficial Central CAD">
                     <i class="fa-regular fa-clock text-brand-lime text-xs" aria-hidden="true"></i>
