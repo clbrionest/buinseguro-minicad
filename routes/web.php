@@ -15,6 +15,7 @@ use App\Livewire\ManagePatrols;
 use App\Livewire\ManagePreventivePatrols;
 use App\Livewire\ManageUsers;
 use App\Livewire\OperatorReports;
+use App\Livewire\ProceduresHistory;
 use App\Livewire\ReportsOverview;
 use App\Livewire\ShowPreventivePatrol;
 use App\Livewire\ShowProcedure;
@@ -171,6 +172,9 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/reportes/llamadas', CallsReport::class)
             ->name('reports.calls');
+
+        Route::get('/reportes/procedimientos', ProceduresHistory::class)
+            ->name('reports.procedures');
 
         Route::get('/mis-reportes', OperatorReports::class)
             ->name('reports.operator');
